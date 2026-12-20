@@ -1275,10 +1275,202 @@ a {
 
 .tape-item {
   display: grid;
-  grid-template-columns: 54px 56px 56px 1fr;
+  grid-template-columns: 52px 50px 46px 34px 1fr;
   align-items: center;
+  gap: 4px;
   padding: 3px 6px;
   border-radius: 5px;
+}
+
+.tape-head {
+  display: grid;
+  grid-template-columns: 52px 50px 46px 34px 1fr;
+  gap: 4px;
+  padding: 0 6px 5px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 4px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* 五大专业指标深度卡片与公式胶囊 */
+.pro-indicator-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.pro-ind-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formula-box {
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+/* 盘口逐笔密码 4 格条 */
+.tick-decode-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.tick-rule {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+}
+
+.tick-rule strong {
+  display: block;
+  font-size: 0.82rem;
+  margin-bottom: 3px;
+}
+
+/* 职业交易员量化计算器 */
+.calc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.calc-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.calc-field {
+  margin-bottom: 12px;
+}
+
+.calc-field label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 5px;
+}
+
+.calc-input,
+.calc-select {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+.calc-output {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 12px;
+}
+
+.calc-output-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 0.84rem;
+}
+
+.calc-verdict {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+/* 多周期共振三联图 */
+.mtf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.mtf-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.mtf-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+/* 真实案例关键历史事实看板 */
+.case-facts-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.case-fact-pill {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+
+.case-fact-pill span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.case-fact-pill strong {
+  font-size: 0.92rem;
+}
+
+/* 90天专业选手培养路线图 */
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.roadmap-card {
+  position: relative;
+  border-top: 3px solid var(--accent);
+}
+
+.roadmap-phase {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  margin-bottom: 4px;
 }
 
 .tape-item.big {
@@ -1841,8 +2033,17 @@ a {
   .case-tabs,
   .case-analysis-grid,
   .iron-rules,
-  .scenario-bar {
+  .scenario-bar,
+  .tick-decode-strip,
+  .case-facts-bar {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pro-indicator-grid,
+  .calc-grid,
+  .mtf-grid,
+  .roadmap-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1887,7 +2088,9 @@ a {
   .case-analysis-grid,
   .case-compare-row,
   .sop-checklist,
-  .iron-rules {
+  .iron-rules,
+  .tick-decode-strip,
+  .case-facts-bar {
     grid-template-columns: 1fr;
   }
 
