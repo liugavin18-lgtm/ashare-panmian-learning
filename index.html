@@ -34,6 +34,7 @@
       </nav>
 
       <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" id="headerTocBtn" type="button" title="打开课程全目录与学习重点速查">📚 目录</button>
         <div class="progress-pill" title="已自动保存到本地浏览器">
           <span>进度 <strong id="progressPct" class="mono">0%</strong></span>
           <div class="progress-mini-bar"><div class="progress-mini-fill" id="progressMiniFill"></div></div>
@@ -81,8 +82,9 @@
             </div>
 
             <div class="hero-actions">
-              <a href="#stage-2" class="btn btn-primary">▶ 进入分时盘口动画实验室</a>
-              <a href="#stage-4" class="btn btn-secondary">🎬 直达经典案例剧场</a>
+              <a href="#courseSyllabus" class="btn btn-primary">📚 查看课程大纲与重点</a>
+              <a href="#stage-2" class="btn btn-secondary">▶ 直达竞价/分时动画实验室</a>
+              <a href="#stage-4" class="btn btn-secondary">🎬 真实历史战役复盘</a>
             </div>
           </div>
 
@@ -96,6 +98,39 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- 完整课程大纲目录面板（6章 18节 + 核心重点 + 一键直达） -->
+        <section class="syllabus-box" id="courseSyllabus" aria-label="完整课程目录与学习重点">
+          <div class="syllabus-header">
+            <div>
+              <h2 style="font-size:1.18rem;">📚 课程总目录与核心学习重点（6 大模块 · 18 节实战内容 · 约 40 分钟）</h2>
+              <p style="font-size:0.83rem;color:var(--text-secondary);margin-top:3px;">
+                点击任意子章节即可直达对应图解、动画、量化计算器或真实战役；每章学完可打卡“已掌握重点”。
+              </p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="progress-pill">重点掌握：<strong id="masteryCountDisplay" class="mono text-down">0 / 6 章</strong></span>
+              <button class="btn btn-secondary btn-sm" id="openCheatSheetBtn" type="button">📌 12条必背重点速查表</button>
+            </div>
+          </div>
+          <div class="syllabus-grid" id="syllabusGrid">
+            <!-- 由 app.js 同源渲染 6 章 18 节目录卡片 -->
+          </div>
+        </section>
+
+        <!-- 第①章学习重点 -->
+        <div class="key-points-box" data-kp-stage="1">
+          <div class="key-points-head">
+            <span class="key-points-title">📌 第 1 章学习重点 · 必须掌握的核心框架</span>
+            <button class="mastery-btn" type="button" data-master-stage="1">☐ 标记本章重点已掌握</button>
+          </div>
+          <ul class="key-points-list">
+            <li><strong>自上而下顺序不可颠倒</strong>：先看大盘定仓位 → 再看板块选主线 → 接着看K线定位置 → 最后看分时找买点。</li>
+            <li><strong>吃透 A 股底层三规则</strong>：红涨绿跌、股票 T+1（当日买次日卖）、主板 10% / 创科 20% / 北交所 30% 涨跌停。</li>
+            <li><strong>分时图核心锚点</strong>：白线是即时成交价，<strong>黄线是当日全体买方平均成本</strong>，零轴是昨收多空分界线。</li>
+            <li><strong>集合竞价关键红线</strong>：9:15-9:20 可撤单易演戏，<strong>9:20-9:25 不可撤单</strong>才是真资金博弈。</li>
+          </ul>
         </div>
 
         <!-- 语音导览 1 -->
@@ -232,6 +267,20 @@
               业余散户只看涨跌幅，职业选手盯的是<strong>预期差、量能倍率、逐笔笔数与多周期共振</strong>。把下面五大硬核指标练熟，才算真正跨入专业看盘门槛。
             </p>
           </div>
+        </div>
+
+        <!-- 第②章学习重点 -->
+        <div class="key-points-box" data-kp-stage="2">
+          <div class="key-points-head">
+            <span class="key-points-title">📌 第 2 章学习重点 · 职业选手五大盘面硬指标与阈值</span>
+            <button class="mastery-btn" type="button" data-master-stage="2">☐ 标记本章重点已掌握</button>
+          </div>
+          <ul class="key-points-list">
+            <li><strong>盘前竞价量化标准</strong>：开盘爆量比（今日竞价额÷昨日成交额）<strong>≥10% 为强预期</strong>，紧盯 9:24:50 尾秒抢筹与红未匹配柱。</li>
+            <li><strong>分时乖离率纪律</strong>：白线远离均价黄线 <strong>&gt;3.5% 不盲目追高</strong>，优选回踩黄线 0%~0.8% 缩量企稳低吸点。</li>
+            <li><strong>Level-2 逐笔（Tick）绝活</strong>：看“均笔手数 = 现手÷笔数”——<strong>大单少笔（如 980手/3笔）= 机构真扫货</strong>；大单多笔 = 散户拥挤。</li>
+            <li><strong>成交量预测与多周期共振</strong>：首 15 分钟成交额 <strong>×8.5 预估全天量能</strong>；严格遵守“日线定趋势 → 60分定拐点 → 5分定买点”。</li>
+          </ul>
         </div>
 
         <!-- 语音导览 2 -->
@@ -684,6 +733,20 @@
           </div>
         </div>
 
+        <!-- 第③章学习重点 -->
+        <div class="key-points-box" data-kp-stage="3">
+          <div class="key-points-head">
+            <span class="key-points-title">📌 第 3 章学习重点 · 四大陷阱辨析与大盘情绪温度</span>
+            <button class="mastery-btn" type="button" data-master-stage="3">☐ 标记本章重点已掌握</button>
+          </div>
+          <ul class="key-points-list">
+            <li><strong>位置决定形态性质</strong>：低位放量长上影常为试盘；连涨 50%+ 高位天量长上影则是典型<strong>见顶避雷针</strong>。</li>
+            <li><strong>识破假托单真出货</strong>：买二/买三大挂单（高委比）随时可撤，必须看逐笔是否持续出现绿色大卖单（S）暗中砸盘。</li>
+            <li><strong>看懂上证黄白线剪刀差</strong>：白线权重拉升、黄线中小盘跳水 = <strong>赚指数亏钱</strong>，切忌冲动追高题材。</li>
+            <li><strong>情绪红灯警戒线</strong>：全市场<strong>炸板率 &gt;40%</strong> 或情绪温度 &lt;30° 冰点期，优先防守控仓保本金。</li>
+          </ul>
+        </div>
+
         <!-- 图文横幅：量价陷阱 -->
         <div class="media-banner">
           <div class="media-banner-body">
@@ -866,6 +929,20 @@
               纸上谈兵练不出盘感。这里精选 <strong>东方财富、深圳华强、中际旭创、大众交通</strong> 四场载入 A 股史册的真实行情战役，用公开历史数据还原职业选手的看盘决策全过程（仅作历史教学复盘，绝非荐股）。
             </p>
           </div>
+        </div>
+
+        <!-- 第④章学习重点 -->
+        <div class="key-points-box" data-kp-stage="4">
+          <div class="key-points-head">
+            <span class="key-points-title">📌 第 4 章学习重点 · 从四大真实历史战役提炼实战铁律</span>
+            <button class="mastery-btn" type="button" data-master-stage="4">☐ 标记本章重点已掌握</button>
+          </div>
+          <ul class="key-points-list">
+            <li><strong>东方财富（2024.10.09 · 900.38亿）</strong>：连涨高位创史诗天量却封不住板 + 分时破黄线 = <strong>天量滞涨铁血逃生信号</strong>。</li>
+            <li><strong>深圳华强（2024.08-09 · 17天16板）</strong>：分歧次日 9:20 竞价爆量高开 = 弱转强；情绪极值次日竞价不及预期跌停 = 拐点清仓。</li>
+            <li><strong>中际旭创（2023.03-06 · 800G中军）</strong>：机构趋势中军不追连板，专做 <strong>MA10/MA20 缩量回踩 + 45° 台阶分时</strong>低吸。</li>
+            <li><strong>大众交通（2024.07.31 · 33.22%换手）</strong>：纯概念连涨翻倍后 <strong>&gt;30% 死亡换手 + 龙虎榜散户霸榜</strong> = 筑顶派发只卖不买。</li>
+          </ul>
         </div>
 
         <!-- 语音导览 3 -->
@@ -1073,6 +1150,18 @@
           </div>
         </div>
 
+        <!-- 第⑤章学习重点 -->
+        <div class="key-points-box" data-kp-stage="5">
+          <div class="key-points-head">
+            <span class="key-points-title">📌 第 5 章学习重点 · 测验检验目标与错题复盘法</span>
+            <button class="mastery-btn" type="button" data-master-stage="5">☐ 标记本章重点已掌握</button>
+          </div>
+          <ul class="key-points-list">
+            <li><strong>合格目标</strong>：10 题目标 ≥80 分，重点确保“竞价撤单、均价线破位、大单少笔、黄白劈叉、死亡换手” 5 类核心题全对。</li>
+            <li><strong>错题归因法</strong>：每答错 1 题，立即点击对应解析并在右上角“课程目录”回跳相关实验室重新模拟演练。</li>
+          </ul>
+        </div>
+
         <div class="quiz-shell" id="quizShell">
           <div class="quiz-top">
             <span id="quizCounter" class="mono" style="font-weight:700;color:var(--accent);">第 1 题 / 共 10 题</span>
@@ -1134,6 +1223,20 @@
             <span class="progress-pill">今日 SOP：<strong id="sopCountDisplay" class="mono text-accent">0 / 6</strong></span>
             <button class="btn btn-secondary btn-sm" id="sopResetBtn" type="button">清空勾选</button>
           </div>
+        </div>
+
+        <!-- 第⑥章学习重点 -->
+        <div class="key-points-box" data-kp-stage="6">
+          <div class="key-points-head">
+            <span class="key-points-title">📌 第 6 章学习重点 · 职业选手养成与铁血风控纪律</span>
+            <button class="mastery-btn" type="button" data-master-stage="6">☐ 标记本章重点已掌握</button>
+          </div>
+          <ul class="key-points-list">
+            <li><strong>只抓关键时间窗口</strong>：9:20-9:25（竞价）、9:30-10:00（黄金半小时）、11:30（午盘炸板率）、14:30-15:00（尾盘与复盘）。</li>
+            <li><strong>开仓前必设止损位</strong>：单笔最大止损亏损严格控制在 <strong>≤ 总资金 1.5%</strong>，杜绝无底线死扛摊薄。</li>
+            <li><strong>90 天刻意练习路径</strong>：先 30 天盘后日志练眼力 → 再 30 天专精 1 种高胜率图形算期望值 → 最后上仓位矩阵与回撤熔断。</li>
+            <li><strong>合规与独立思考底线</strong>：历史规律不代表未来，任何指标皆有失效概率，股市有风险，独立审慎决策。</li>
+          </ul>
         </div>
 
         <!-- 语音导览 4 -->
@@ -1321,6 +1424,32 @@
       <p style="margin-top:6px;">学习进度、主题偏好、SOP 勾选与测验最佳成绩均保存在您的本地浏览器（LocalStorage）</p>
     </div>
   </footer>
+
+  <!-- 悬浮随身课程目录按钮 + 右侧抽屉（全目录 + 12条核心重点速查卡） -->
+  <button class="fab-toc" id="fabTocBtn" type="button" aria-label="打开课程目录与学习重点">
+    📚 课程目录 &amp; 重点
+  </button>
+
+  <div class="toc-backdrop" id="tocBackdrop"></div>
+  <aside class="toc-drawer" id="tocDrawer" aria-label="随身课程目录与核心重点速查">
+    <div class="toc-drawer-head">
+      <div>
+        <strong style="font-size:0.98rem;">📚 课程全目录 &amp; 核心重点</strong>
+        <div style="font-size:0.74rem;color:var(--text-muted);">随时跳转章节 · 盘中对照核心阈值</div>
+      </div>
+      <button class="icon-btn" id="tocCloseBtn" type="button" aria-label="关闭目录">✕</button>
+    </div>
+    <div style="padding:10px 16px 0;">
+      <div class="tab-group" id="tocDrawerTabs" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
+        <button class="tab-btn active" type="button" data-toctab="outline">📑 课程全目录 (6章18节)</button>
+        <button class="tab-btn" type="button" data-toctab="cheat">📌 12条必背重点速查</button>
+      </div>
+    </div>
+    <div class="toc-drawer-body">
+      <div id="tocOutlinePane"></div>
+      <div id="tocCheatPane" style="display:none;"></div>
+    </div>
+  </aside>
 
   <script src="app.js"></script>
 </body>

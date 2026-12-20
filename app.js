@@ -29,6 +29,7 @@
     voice: "male",
     voiceRate: 1.0,
     visitedStages: [1],
+    masteredStages: [],
     completedLabs: [],
     bestQuizScore: null,
     sopChecks: [false, false, false, false, false, false]
@@ -46,6 +47,7 @@
         voice: parsed.voice === "female" ? "female" : "male",
         voiceRate: [0.85, 1.0, 1.25, 1.5].includes(parsed.voiceRate) ? parsed.voiceRate : 1.0,
         visitedStages: Array.isArray(parsed.visitedStages) ? parsed.visitedStages : [1],
+        masteredStages: Array.isArray(parsed.masteredStages) ? parsed.masteredStages : [],
         completedLabs: Array.isArray(parsed.completedLabs) ? parsed.completedLabs : [],
         bestQuizScore: typeof parsed.bestQuizScore === "number" ? parsed.bestQuizScore : null,
         sopChecks: Array.isArray(parsed.sopChecks) && parsed.sopChecks.length === 6
@@ -142,20 +144,31 @@
   }
 
   function updateProgressUI() {
-    // 6段浏览(60%) + 4项互动(25%) + 测验完成(15%)
-    const stageScore = Math.min(6, appState.visitedStages.length) / 6 * 60;
-    const labScore = Math.min(4, appState.completedLabs.length) / 4 * 25;
+    // 6段浏览(40%) + 6章重点掌握(25%) + 4项互动(20%) + 测验完成(15%)
+    const stageScore = Math.min(6, appState.visitedStages.length) / 6 * 40;
+    const masterScore = Math.min(6, appState.masteredStages.length) / 6 * 25;
+    const labScore = Math.min(4, appState.completedLabs.length) / 4 * 20;
     const quizScore = appState.bestQuizScore !== null ? 15 : 0;
-    const pct = Math.round(stageScore + labScore + quizScore);
+    const pct = Math.round(stageScore + masterScore + labScore + quizScore);
 
     const pctEl = document.getElementById("progressPct");
     const fillEl = document.getElementById("progressMiniFill");
     if (pctEl) pctEl.textContent = pct + "%";
     if (fillEl) fillEl.style.width = pct + "%";
 
+    const mCountEl = document.getElementById("masteryCountDisplay");
+    if (mCountEl) mCountEl.textContent = `${appState.masteredStages.length} / 6 章`;
+
     document.querySelectorAll("#navLinks a").forEach((a) => {
       const s = Number(a.dataset.stage);
-      a.classList.toggle("visited", appState.visitedStages.includes(s));
+      a.classList.toggle("visited", appState.visitedStages.includes(s) || appState.masteredStages.includes(s));
+    });
+
+    document.querySelectorAll("[data-master-stage]").forEach((btn) => {
+      const s = Number(btn.dataset.masterStage);
+      const done = appState.masteredStages.includes(s);
+      btn.classList.toggle("done", done);
+      btn.textContent = done ? "✅ 本章重点已掌握" : "☐ 标记本章重点已掌握";
     });
 
     const bestEl = document.getElementById("bestScoreDisplay");
@@ -3780,6 +3793,270 @@
   }
 
   /* =====================================================================
+     10. 课程总目录（6章18节）+ 随身目录抽屉 + 12条必背重点速查表 + 掌握打卡
+     ===================================================================== */
+  const courseCatalog = [
+    {
+      stage: 1,
+      ch: "第 1 章",
+      duration: "约 5 分钟",
+      title: "认识盘面与全局五维框架",
+      focus: "重点：自上而下顺序 · T+1与涨跌停 · 分时/竞价/K线要素",
+      items: [
+        { label: "1.1 看盘五大核心维度概念卡", tag: "框架", target: "#dimGrid" },
+        { label: "1.2 分时图 6 大要素互动解剖", tag: "图解", target: "#anatomyTabs", action: { type: "anatomy", val: "intraday" } },
+        { label: "1.3 盘前集合竞价 9:15-9:25 图谱", tag: "必学", target: "#anatomyTabs", action: { type: "anatomy", val: "auction" } },
+        { label: "1.4 单根 K 线多空解剖图", tag: "图解", target: "#anatomyTabs", action: { type: "anatomy", val: "kline" } }
+      ]
+    },
+    {
+      stage: 2,
+      ch: "第 2 章",
+      duration: "约 12 分钟",
+      title: "五大硬核指标与交互动画实验室",
+      focus: "重点：爆量比≥10% · 均价乖离 · 逐笔少笔大单 · 多周期共振",
+      items: [
+        { label: "2.1 盘前竞价/分时/逐笔/量价 6 组硬公式", tag: "指标", target: "#stage-2" },
+        { label: "2.2 分时+五档+Level-2 逐笔 5 幕实时动画", tag: "动画", target: "#intradayLab" },
+        { label: "2.3 早盘成交额预估 & 死亡换手计算器", tag: "工具", target: "#proCalculators" },
+        { label: "2.4 六大成交量柱密码 & K线解码器", tag: "交互", target: "#vpDecoder", action: { type: "vpmode", val: "vp" } },
+        { label: "2.5 职业“多周期共振”联动作战图", tag: "高阶", target: "#vpDecoder", action: { type: "vpmode", val: "mtf" } }
+      ]
+    },
+    {
+      stage: 3,
+      ch: "第 3 章",
+      duration: "约 6 分钟",
+      title: "四大盘面陷阱与市场情绪模拟器",
+      focus: "重点：真假突破 · 假托单出货 · 黄白线劈叉 · 炸板率>40%红灯",
+      items: [
+        { label: "3.1 四大易混陷阱双栏对照与口诀", tag: "避坑", target: "#stage-3" },
+        { label: "3.2 上证黄白线剪刀差 & 情绪温度模拟器", tag: "模拟", target: "#breadthLab" }
+      ]
+    },
+    {
+      stage: 4,
+      ch: "第 4 章",
+      duration: "约 8 分钟",
+      title: "四大真实 A 股历史经典战役复盘",
+      focus: "重点：东方财富900亿 · 深圳华强16板 · 中际旭创 · 大众交通33%换手",
+      items: [
+        { label: "4.1 四大看盘流派客观对比", tag: "对比", target: "#stage-4" },
+        { label: "4.2 东方财富(300059) 900.38亿天量逃生", tag: "真案", target: "#caseTheatre", action: { type: "case", val: 0 } },
+        { label: "4.3 深圳华强(000062) 17天16板弱转强", tag: "真案", target: "#caseTheatre", action: { type: "case", val: 1 } },
+        { label: "4.4 中际旭创(300308) 800G趋势回踩MA10", tag: "真案", target: "#caseTheatre", action: { type: "case", val: 2 } },
+        { label: "4.5 大众交通(600611) 33.22%死亡换手", tag: "真案", target: "#caseTheatre", action: { type: "case", val: 3 } }
+      ]
+    },
+    {
+      stage: 5,
+      ch: "第 5 章",
+      duration: "约 5 分钟",
+      title: "专业选手级实战看盘测验（10 题）",
+      focus: "重点：读图辨竞价/均价线/黄白线/逐笔笔数，目标 ≥80 分",
+      items: [
+        { label: "5.1 10 道含 Canvas 盘面图实战测验", tag: "测验", target: "#quizShell" }
+      ]
+    },
+    {
+      stage: 6,
+      ch: "第 6 章",
+      duration: "约 4 分钟",
+      title: "90 天专业训练体系 · 每日 SOP · 风控",
+      focus: "重点：全天 6 时段清单 · 单笔止损≤1.5% · 90天刻意练习",
+      items: [
+        { label: "6.1 每日 6 时段可勾选看盘 SOP 清单", tag: "清单", target: "#sopChecklist" },
+        { label: "6.2 专业选手 90 天三阶段养成路线图", tag: "体系", target: "#stage-6" }
+      ]
+    }
+  ];
+
+  const cheatSheetItems = [
+    { k: "01 · 自上而下铁律", v: "大盘定仓位 → 板块选主线 → K线定位置 → 分时找买点。绝不倒置。" },
+    { k: "02 · 集合竞价 9:20 红线", v: "9:15-9:20 可撤单易演戏；9:20-9:25 不可撤单才是真资金；紧盯 9:24:50 尾秒抢筹。" },
+    { k: "03 · 开盘爆量比公式", v: "今日竞价额 ÷ 昨日全天成交额：2%-5% 正常，≥10% 强共识爆量，≥20% 超级爆量。" },
+    { k: "04 · 早盘全天量能预估", v: "9:35 首5分 ×22｜9:45 首15分 ×8.5｜10:00 首30分 ×3.8｜11:30 午盘 ×1.8。" },
+    { k: "05 · 分时均价黄线与乖离", v: "黄线是当日平均成本。远离黄线 >3.5% 不追高；回踩 0%~0.8% 缩量企稳为低吸点；放量跌破反抽不过即逃生。" },
+    { k: "06 · Level-2 逐笔“大单少笔”", v: "均笔手数 = 现手÷笔数。如 980手/3笔 = 机构真扫货(B★)；980手/92笔 = 散户拥挤。" },
+    { k: "07 · 识破假托单与高委比", v: "买二/买三挂巨单随时可撤；外盘(B)大却不涨 = 隐形压单出货；看成交明细不轻信委比。" },
+    { k: "08 · 高量柱底线与缺口", v: "高量阳线最低价即主力成本底线（高量不破后市必火，破底必止损）；突破缺口 3 日不补定强趋势。" },
+    { k: "09 · 高位“死亡换手”红线", v: "连涨翻倍高位出现 >30% 换手 + 长上影滞涨（参考东方财富 25.92% / 大众交通 33.22%）= 筹码松动派发。" },
+    { k: "10 · 上证黄白线与炸板率", v: "白线权重在上、黄线中小盘跳水 = 赚指数亏钱；全市场炸板率 >40% 或情绪 <30° 果断降仓。" },
+    { k: "11 · 多周期共振纪律", v: "日线定趋势(MA10/20向上) + 60分定拐点 + 5分/分时定买点，严禁逆大周期追小周期脉冲。" },
+    { k: "12 · 职业仓位与止损上限", v: "单笔最大止损亏损 ≤ 总资金 1.5%；14:48 孤立无板块尾盘直拉 80% 为诱多陷阱，宁可错过不追高。" }
+  ];
+
+  function executeDeepLink(targetSelector, action) {
+    closeTocDrawer();
+    if (action) {
+      if (action.type === "anatomy") {
+        const tabBtn = document.querySelector(`#anatomyTabs .tab-btn[data-anatomy="${action.val}"]`);
+        if (tabBtn) tabBtn.click();
+      } else if (action.type === "vpmode") {
+        const modeBtn = document.querySelector(`#vpModeTabs .tab-btn[data-vpmode="${action.val}"]`);
+        if (modeBtn) modeBtn.click();
+      } else if (action.type === "case") {
+        const caseBtn = document.querySelector(`#caseTabs .scenario-btn[data-case="${action.val}"]`);
+        if (caseBtn) caseBtn.click();
+      }
+    }
+    const target = document.querySelector(targetSelector);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function renderCourseCatalogUI() {
+    const grid = document.getElementById("syllabusGrid");
+    const outlinePane = document.getElementById("tocOutlinePane");
+    const cheatPane = document.getElementById("tocCheatPane");
+
+    if (grid) {
+      grid.innerHTML = courseCatalog.map((c) => {
+        const mastered = appState.masteredStages.includes(c.stage);
+        const visited = appState.visitedStages.includes(c.stage);
+        const statusText = mastered ? "✓ 已掌握重点" : (visited ? "学习中" : "待学习");
+        return `
+          <article class="syllabus-card ${mastered ? "mastered" : ""}">
+            <div class="syllabus-card-top">
+              <span class="syllabus-ch-badge">${c.ch} · ${c.duration}</span>
+              <span class="syllabus-status">${statusText}</span>
+            </div>
+            <h3>${c.title}</h3>
+            <div class="syllabus-focus-line">📌 ${c.focus}</div>
+            <ul class="syllabus-sublist">
+              ${c.items.map((it, idx) => `
+                <li>
+                  <button type="button" data-cat-stage="${c.stage}" data-cat-item="${idx}">
+                    <span>${it.label}</span>
+                    <span class="syllabus-sub-tag">${it.tag}</span>
+                  </button>
+                </li>`).join("")}
+            </ul>
+          </article>`;
+      }).join("");
+
+      grid.querySelectorAll("button[data-cat-stage]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const st = Number(btn.dataset.catStage);
+          const idx = Number(btn.dataset.catItem);
+          const ch = courseCatalog.find((x) => x.stage === st);
+          const it = ch && ch.items[idx];
+          if (it) executeDeepLink(it.target, it.action);
+        });
+      });
+    }
+
+    if (outlinePane) {
+      outlinePane.innerHTML = courseCatalog.map((c) => {
+        const mastered = appState.masteredStages.includes(c.stage);
+        return `
+          <div class="toc-chapter-block ${mastered ? "mastered" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:0.86rem;color:var(--accent);">${c.ch} · ${c.title}</strong>
+              <span style="font-size:0.7rem;color:${mastered ? "var(--down)" : "var(--text-muted)"};font-weight:700;">${mastered ? "✓ 已掌握" : c.duration}</span>
+            </div>
+            <div style="font-size:0.74rem;color:var(--avg);margin-bottom:6px;">📌 ${c.focus}</div>
+            <ul class="syllabus-sublist">
+              ${c.items.map((it, idx) => `
+                <li>
+                  <button type="button" data-drawer-stage="${c.stage}" data-drawer-item="${idx}">
+                    <span>${it.label}</span>
+                    <span class="syllabus-sub-tag">${it.tag}</span>
+                  </button>
+                </li>`).join("")}
+            </ul>
+          </div>`;
+      }).join("");
+
+      outlinePane.querySelectorAll("button[data-drawer-stage]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const st = Number(btn.dataset.drawerStage);
+          const idx = Number(btn.dataset.drawerItem);
+          const ch = courseCatalog.find((x) => x.stage === st);
+          const it = ch && ch.items[idx];
+          if (it) executeDeepLink(it.target, it.action);
+        });
+      });
+    }
+
+    if (cheatPane && !cheatPane.dataset.rendered) {
+      cheatPane.dataset.rendered = "1";
+      cheatPane.innerHTML = cheatSheetItems.map((ci) => `
+        <div class="cheatsheet-item">
+          <strong class="mono">${ci.k}</strong>
+          <span style="color:var(--text-secondary);">${ci.v}</span>
+        </div>`).join("");
+    }
+  }
+
+  function openTocDrawer(defaultTab) {
+    const drawer = document.getElementById("tocDrawer");
+    const backdrop = document.getElementById("tocBackdrop");
+    if (!drawer || !backdrop) return;
+    drawer.classList.add("open");
+    backdrop.classList.add("open");
+    if (defaultTab) switchTocDrawerTab(defaultTab);
+  }
+
+  function closeTocDrawer() {
+    const drawer = document.getElementById("tocDrawer");
+    const backdrop = document.getElementById("tocBackdrop");
+    if (drawer) drawer.classList.remove("open");
+    if (backdrop) backdrop.classList.remove("open");
+  }
+
+  function switchTocDrawerTab(tabName) {
+    const outPane = document.getElementById("tocOutlinePane");
+    const chPane = document.getElementById("tocCheatPane");
+    document.querySelectorAll("#tocDrawerTabs .tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.toctab === tabName);
+    });
+    if (outPane && chPane) {
+      outPane.style.display = tabName === "outline" ? "block" : "none";
+      chPane.style.display = tabName === "cheat" ? "block" : "none";
+    }
+  }
+
+  function initCourseCatalogAndDrawer() {
+    renderCourseCatalogUI();
+    updateProgressUI();
+
+    const headerBtn = document.getElementById("headerTocBtn");
+    const fabBtn = document.getElementById("fabTocBtn");
+    const closeBtn = document.getElementById("tocCloseBtn");
+    const backdrop = document.getElementById("tocBackdrop");
+    const cheatBtn = document.getElementById("openCheatSheetBtn");
+
+    if (headerBtn) headerBtn.addEventListener("click", () => openTocDrawer("outline"));
+    if (fabBtn) fabBtn.addEventListener("click", () => openTocDrawer("outline"));
+    if (cheatBtn) cheatBtn.addEventListener("click", () => openTocDrawer("cheat"));
+    if (closeBtn) closeBtn.addEventListener("click", closeTocDrawer);
+    if (backdrop) backdrop.addEventListener("click", closeTocDrawer);
+
+    document.querySelectorAll("#tocDrawerTabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTocDrawerTab(btn.dataset.toctab));
+    });
+
+    // 各章“标记本章重点已掌握”按钮
+    document.querySelectorAll("[data-master-stage]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const s = Number(btn.dataset.masterStage);
+        const idx = appState.masteredStages.indexOf(s);
+        if (idx >= 0) appState.masteredStages.splice(idx, 1);
+        else appState.masteredStages.push(s);
+        saveState();
+        renderCourseCatalogUI();
+      });
+    });
+
+    // ESC 快捷键关闭抽屉
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeTocDrawer();
+    });
+  }
+
+  /* =====================================================================
      全局重绘 & 启动入口
      ===================================================================== */
   function redrawAllCanvases() {
@@ -3815,6 +4092,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     initNavigationAndTheme();
+    initCourseCatalogAndDrawer();
     initAudioGuides();
     initDimCards();
     initAnatomy();
