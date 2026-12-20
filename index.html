@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A股看盘实战学院 · 交互式可视化教学站</title>
+  <meta name="description" content="系统学习A股盘面语言：大盘情绪、集合竞价、分时盘口动画、量价关系、经典案例逐帧复盘与实战看盘测验。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ================= 顶部导航栏 ================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#stage-1" class="brand">
+        <span class="brand-icon">盘</span>
+        <span>
+          A股看盘实战学院
+          <span class="brand-sub">六段认知阶梯 · 交互可视化教学</span>
+        </span>
+      </a>
+
+      <nav aria-label="课程六段导航">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#stage-1" data-stage="1"><span class="nav-step-num">1</span>认识盘面</a></li>
+          <li><a href="#stage-2" data-stage="2"><span class="nav-step-num">2</span>原理与动画</a></li>
+          <li><a href="#stage-3" data-stage="3"><span class="nav-step-num">3</span>深挖与情绪</a></li>
+          <li><a href="#stage-4" data-stage="4"><span class="nav-step-num">4</span>对比与案例</a></li>
+          <li><a href="#stage-5" data-stage="5"><span class="nav-step-num">5</span>实战测验</a></li>
+          <li><a href="#stage-6" data-stage="6"><span class="nav-step-num">6</span>每日SOP</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <div class="progress-pill" title="已自动保存到本地浏览器">
+          <span>进度 <strong id="progressPct" class="mono">0%</strong></span>
+          <div class="progress-mini-bar"><div class="progress-mini-fill" id="progressMiniFill"></div></div>
+        </div>
+        <div class="theme-switch" id="themeSwitch" role="group" aria-label="底版黑白两色切换">
+          <button class="theme-opt active" type="button" data-theme-val="dark">🌙 黑底</button>
+          <button class="theme-opt" type="button" data-theme-val="light">☀️ 白底</button>
+        </div>
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" title="打开目录" aria-label="打开目录">☰</button>
+      </div>
+    </div>
+    <div class="top-scroll-bar" id="topScrollBar"></div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         第 ① 段：介绍（Hero大图 + 概念卡 + 语音 + 分时/K线解剖图）
+         ========================================================= -->
+    <section id="stage-1" class="stage-section hero-section" data-track-stage="1">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <span class="stage-badge">第 1 步 / 6 · 建立全局盘感</span>
+            <h1 class="hero-title">
+              像职业交易员一样<br />
+              读懂 <span class="grad-text">A股盘面语言</span>
+            </h1>
+            <p class="hero-lead">
+              看盘不是盯着红绿跳动的数字猜涨跌，而是通过<strong>大盘结构、市场情绪、板块梯队、量价语言、分时盘口</strong>五个维度，还原资金的真实博弈意图。先看懂全景，再学买卖点。
+            </p>
+
+            <div class="hero-kpis">
+              <div class="hero-kpi">
+                <div class="hero-kpi-val mono">4 幕</div>
+                <div class="hero-kpi-label">实时撮合盘口动画</div>
+              </div>
+              <div class="hero-kpi">
+                <div class="hero-kpi-val mono">6 + 4</div>
+                <div class="hero-kpi-label">量价图谱与案例剧场</div>
+              </div>
+              <div class="hero-kpi">
+                <div class="hero-kpi-val mono">8 题</div>
+                <div class="hero-kpi-label">带图实战看盘测验</div>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <a href="#stage-2" class="btn btn-primary">▶ 进入分时盘口动画实验室</a>
+              <a href="#stage-4" class="btn btn-secondary">🎬 直达经典案例剧场</a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <img src="media/hero-cockpit.jpg" alt="A股看盘驾驶舱：红涨绿跌K线、均价曲线与资金流可视化" />
+            <div class="hero-visual-overlay">
+              <div class="rule-pill-row">
+                <span class="rule-pill"><span class="text-up">● 红涨</span> / <span class="text-down">● 绿跌</span></span>
+                <span class="rule-pill">T+1 交易制度</span>
+                <span class="rule-pill">主板 10% · 创/科 20% · 北交所 30%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 语音导览 1 -->
+        <div class="audio-guide" data-audio-id="intro">
+          <div class="audio-guide-row">
+            <button class="audio-play-btn" type="button" aria-label="播放第1段语音讲解">▶</button>
+            <div class="audio-meta">
+              <div class="audio-title">
+                <span>🎧 语音导览 ①：看盘为什么必须“自上而下”？</span>
+                <span class="audio-tag">约 30 秒</span>
+              </div>
+              <div class="audio-progress-wrap">
+                <div class="audio-bar" title="点击进度条跳转播放位置"><div class="audio-bar-fill"></div></div>
+                <span class="audio-time mono">00:00 / 00:30</span>
+              </div>
+            </div>
+            <div class="voice-controls">
+              <div class="voice-pill-group" role="group" aria-label="切换讲解音色">
+                <button class="voice-opt active" type="button" data-voice="male">🎙️ 沉稳男声</button>
+                <button class="voice-opt" type="button" data-voice="female">🎙️ 温润女声</button>
+              </div>
+              <button class="voice-rate-btn mono" type="button" title="切换播放语速">1.0x</button>
+              <button class="btn btn-secondary btn-sm audio-script-toggle" type="button">展开文字稿</button>
+            </div>
+          </div>
+          <div class="audio-transcript">
+            欢迎来到A股看盘实战学院。看盘不是盯着红绿数字猜涨跌，而是通过大盘指数、市场情绪、板块梯队、量价结构和分时盘口五个维度，读懂资金的真实意图。记住一句核心口诀：<strong>先看大盘定仓位，再看板块选主线，最后看个股分时找买点</strong>。A股采用红涨绿跌、T+1交易与涨跌停板制度，先建立全局框架，才能不被盘中波动牵着鼻子走。
+          </div>
+        </div>
+
+        <!-- 看盘五大维度概念卡 -->
+        <div class="dim-grid" id="dimGrid">
+          <article class="card card-interactive dim-card selected" data-dim="0" tabindex="0">
+            <div class="dim-num mono">DIM 01 · 定仓位</div>
+            <h3>大盘与黄白线</h3>
+            <p>看上证/深成/创业板趋势、权重白线与中小盘黄线剪刀差、全市场成交额。</p>
+          </article>
+          <article class="card card-interactive dim-card" data-dim="1" tabindex="0">
+            <div class="dim-num mono">DIM 02 · 定温度</div>
+            <h3>市场情绪周期</h3>
+            <p>看涨跌家数、涨跌停比、炸板率、昨日涨停溢价率与最高连板空间。</p>
+          </article>
+          <article class="card card-interactive dim-card" data-dim="2" tabindex="0">
+            <div class="dim-num mono">DIM 03 · 选主线</div>
+            <h3>板块梯队结构</h3>
+            <p>辨别主线题材还是轮动电风扇，找日内龙头、容量中军与低位补涨。</p>
+          </article>
+          <article class="card card-interactive dim-card" data-dim="3" tabindex="0">
+            <div class="dim-num mono">DIM 04 · 看位置</div>
+            <h3>K线与量价位置</h3>
+            <p>判断标的处于低位启动、中继换手还是高位加速，量能是否健康匹配。</p>
+          </article>
+          <article class="card card-interactive dim-card" data-dim="4" tabindex="0">
+            <div class="dim-num mono">DIM 05 · 找买点</div>
+            <h3>分时与五档盘口</h3>
+            <p>读懂集合竞价、分时白黄线关系、五档托压单与大单主动扫货节奏。</p>
+          </article>
+        </div>
+
+        <div class="dim-detail-bar" id="dimDetailBar">
+          <div>
+            <strong id="dimDetailTitle" class="text-accent">维度 01 · 大盘与黄白线（决定你该买几成仓）</strong>
+            <p id="dimDetailText" style="font-size:0.86rem;color:var(--text-secondary);margin-top:4px;">
+              A股最怕“赚了指数亏了钱”。看指数必须同时看全市场成交额（万亿以上往往有持续赚钱效应）与分时黄白线位置关系。
+            </p>
+          </div>
+          <div class="dim-tags" id="dimDetailTags">
+            <span class="tag-chip">全市场成交额</span>
+            <span class="tag-chip">黄白线剪刀差</span>
+            <span class="tag-chip">北向/主力净流向</span>
+          </div>
+        </div>
+
+        <!-- 互动图解：分时图 8 大要素 & 单根 K 线解剖 -->
+        <div class="anatomy-panel">
+          <div class="panel-toolbar">
+            <div>
+              <h2 style="font-size:1.15rem;">🔍 互动解剖图：点选图中标注，秒懂盘面核心要素</h2>
+              <p style="font-size:0.84rem;color:var(--text-secondary);">点击图形中的数字标点或右侧标签，查看实战定义与看盘技巧</p>
+            </div>
+            <div class="tab-group" id="anatomyTabs">
+              <button class="tab-btn active" type="button" data-anatomy="intraday">分时图 6 大核心要素</button>
+              <button class="tab-btn" type="button" data-anatomy="kline">单根 K 线多空解剖</button>
+            </div>
+          </div>
+
+          <div class="anatomy-grid">
+            <div class="svg-stage" id="anatomySvgStage">
+              <!-- 由 app.js 动态渲染高清交互 SVG -->
+            </div>
+
+            <div class="anatomy-info">
+              <div>
+                <div class="hotspot-pills" id="anatomyPills"></div>
+                <div style="margin-top:16px;">
+                  <span class="signal-badge signal-bull" id="anatomyTag">核心指标</span>
+                  <h3 id="anatomyTitle" style="margin:10px 0 8px;font-size:1.08rem;">分时白线（即时成交价）</h3>
+                  <p id="anatomyDesc" style="font-size:0.88rem;color:var(--text-secondary);"></p>
+                </div>
+              </div>
+              <div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:10px;padding:12px;font-size:0.84rem;">
+                <strong class="text-accent">💡 实战观察要点：</strong>
+                <p id="anatomyTip" style="margin-top:4px;color:var(--text-primary);"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         第 ② 段：原理（分步卡 + 互动撮合动画实验室 + 量价解码器 + 语音）
+         ========================================================= -->
+    <section id="stage-2" class="stage-section" data-track-stage="2">
+      <div class="container">
+        <div class="stage-header">
+          <div>
+            <span class="stage-badge">第 2 步 / 6 · 盘面底层原理与动画教学</span>
+            <h2 class="stage-title">集合竞价、分时盘口与量价动力学</h2>
+            <p class="stage-desc">
+              价格是表象，挂单与成交才是资金留下的脚印。通过下方四步原理与两个实时交互实验室，亲眼看懂盘口每一秒发生了什么。
+            </p>
+          </div>
+        </div>
+
+        <!-- 语音导览 2 -->
+        <div class="audio-guide" data-audio-id="principle">
+          <div class="audio-guide-row">
+            <button class="audio-play-btn" type="button" aria-label="播放第2段语音讲解">▶</button>
+            <div class="audio-meta">
+              <div class="audio-title">
+                <span>🎧 语音讲解 ②：集合竞价 9:20 分水岭与均价线攻防</span>
+                <span class="audio-tag">约 35 秒</span>
+              </div>
+              <div class="audio-progress-wrap">
+                <div class="audio-bar" title="点击进度条跳转播放位置"><div class="audio-bar-fill"></div></div>
+                <span class="audio-time mono">00:00 / 00:35</span>
+              </div>
+            </div>
+            <div class="voice-controls">
+              <div class="voice-pill-group" role="group" aria-label="切换讲解音色">
+                <button class="voice-opt active" type="button" data-voice="male">🎙️ 沉稳男声</button>
+                <button class="voice-opt" type="button" data-voice="female">🎙️ 温润女声</button>
+              </div>
+              <button class="voice-rate-btn mono" type="button" title="切换播放语速">1.0x</button>
+              <button class="btn btn-secondary btn-sm audio-script-toggle" type="button">展开文字稿</button>
+            </div>
+          </div>
+          <div class="audio-transcript">
+            这一节我们拆解看盘的核心原理：集合竞价、分时均价线与五档盘口。每天上午9:15到9:20可以挂单也可以撤单，主力常在这里试盘或诱多；9:20到9:25不可撤单，才是真金白银的筹码博弈。开盘后，分时白线代表即时成交价，黄线代表当日平均持仓成本。强势股往往回踩黄线不破、放量上攻；而急拉后量能萎缩并跌破黄线反抽无力，往往是短线派发信号。
+          </div>
+        </div>
+
+        <!-- 看盘原理分步卡 -->
+        <div class="step-flow">
+          <article class="card step-card">
+            <div class="step-card-head">
+              <span class="step-index">1</span>
+              <span class="step-time">09:15 - 09:25</span>
+            </div>
+            <h3>集合竞价试真伪</h3>
+            <p>9:15-9:20 可撤单多“演戏”；9:20 后红柱递增、匹配价抬升才是真资金抢筹。</p>
+          </article>
+          <article class="card step-card">
+            <div class="step-card-head">
+              <span class="step-index">2</span>
+              <span class="step-time">09:30 - 10:00</span>
+            </div>
+            <h3>黄金半小时定势</h3>
+            <p>全天 25%~35% 成交量在此释放，观察量比是否放大、是否迅速站稳均价黄线。</p>
+          </article>
+          <article class="card step-card">
+            <div class="step-card-head">
+              <span class="step-index">3</span>
+              <span class="step-time">均价黄线攻防</span>
+            </div>
+            <h3>白黄线判多空强弱</h3>
+            <p>黄线是当日全体买入者的平均成本线。回踩黄线缩量企稳=良性换手；有效跌破=转弱。</p>
+          </article>
+          <article class="card step-card">
+            <div class="step-card-head">
+              <span class="step-index">4</span>
+              <span class="step-time">五档 + 逐笔</span>
+            </div>
+            <h3>盘口识主力意图</h3>
+            <p>看卖一压单是被一口吃掉（真强），还是买二买三大单垫单却不断砸盘（假托真出）。</p>
+          </article>
+        </div>
+
+        <!-- 图文概念横幅：盘口博弈 -->
+        <div class="media-banner">
+          <div class="media-banner-img">
+            <img src="media/orderbook-battle.jpg" alt="五档盘口多空挂单深度博弈概念图" />
+          </div>
+          <div class="media-banner-body">
+            <h3>理解盘口本质：卖盘是“筹码墙”，主动买单才是“推土机”</h3>
+            <p>
+              很多新手误以为“买一到买五挂单越多越好（委比越高越好）”。实际上，挂在买盘的大单属于<strong>被动等待成交</strong>，随时可以撤单；真正推升股价的，是<strong>直接向上扫货吃掉卖一、卖二的主动性买盘（外盘 B）</strong>。
+            </p>
+            <ul class="bullet-list">
+              <li><strong>扫货特征</strong>：逐笔明细连续出现红色大单（B），瞬间吞掉上方千手压单。</li>
+              <li><strong>压单吸筹</strong>：卖一压着大单但股价不跌，下方不断有隐形买单承接，常用于洗盘吸筹。</li>
+              <li><strong>诱多托单</strong>：下方买二/买三突然挂出巨额托单制造安全感，但逐笔却持续出现绿色大卖单（S）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 【互动动画实验室 1】：分时图 + 五档盘口 + 逐笔成交三屏联动动画 -->
+        <div class="lab-box" id="intradayLab">
+          <div class="lab-header">
+            <div class="lab-title">
+              <span class="live-dot"></span>
+              <span>动画教学实验室 ①：A股分时与五档盘口实时撮合模拟</span>
+            </div>
+            <div class="tab-group" id="speedControls">
+              <button class="tab-btn active" type="button" data-speed="1">1x 标准</button>
+              <button class="tab-btn" type="button" data-speed="2">2x 加速</button>
+              <button class="tab-btn" type="button" data-speed="4">4x 极速</button>
+            </div>
+          </div>
+
+          <div class="scenario-bar" id="scenarioBar">
+            <button class="scenario-btn active" type="button" data-scenario="auction">
+              <strong>剧本 A · 集合竞价演戏</strong>
+              <span>9:15 挂涨停诱多 → 9:20 撤单现原形</span>
+            </button>
+            <button class="scenario-btn" type="button" data-scenario="healthy">
+              <strong>剧本 B · 阶梯主升（强势）</strong>
+              <span>放量突破 → 回踩均价黄线再加速</span>
+            </button>
+            <button class="scenario-btn" type="button" data-scenario="trap">
+              <strong>剧本 C · 钓鱼线诱多出货</strong>
+              <span>急拉量能背离 → 跌破黄线砸盘</span>
+            </button>
+            <button class="scenario-btn" type="button" data-scenario="wash">
+              <strong>剧本 D · 水下深V强承接</strong>
+              <span>恐慌低开下杀 → 大单承接放量翻红</span>
+            </button>
+          </div>
+
+          <div class="terminal-grid">
+            <!-- 左：分时走势 + 量能 Canvas -->
+            <div class="chart-panel">
+              <div class="ticker-strip">
+                <div class="ticker-price-group">
+                  <span id="simName" style="font-weight:700;">教学标的 · 算力先锋 (模拟)</span>
+                  <span id="simPrice" class="ticker-price mono text-up">21.48</span>
+                  <span id="simPct" class="mono text-up" style="font-weight:700;">+3.27%</span>
+                </div>
+                <div class="ticker-meta mono">
+                  <span>时间 <strong id="simTime">09:30</strong></span>
+                  <span>均价 <strong id="simAvg" class="text-avg">21.12</strong></span>
+                  <span>量比 <strong id="simVolRatio" class="text-accent">2.4</strong></span>
+                  <span>换手 <strong id="simTurnover">4.8%</strong></span>
+                </div>
+              </div>
+
+              <div class="canvas-wrap">
+                <canvas id="intradayCanvas" height="310"></canvas>
+              </div>
+
+              <div class="controls-bar">
+                <button class="btn btn-primary btn-sm" id="btnPlayPause" type="button">⏸ 暂停动画</button>
+                <button class="btn btn-secondary btn-sm" id="btnStep" type="button">⏭ 单步推进</button>
+                <button class="btn btn-secondary btn-sm" id="btnReset" type="button">↺ 重置</button>
+                <input type="range" id="simScrubber" class="range-slider" min="0" max="100" value="0" aria-label="动画进度条" />
+                <span id="simProgressLabel" class="mono" style="font-size:0.78rem;color:var(--text-secondary);">0%</span>
+              </div>
+
+              <div class="narration-bar">
+                <span class="narration-badge" id="simPhaseBadge">盘口解说</span>
+                <p id="simNarration">点击播放，实时观察分时曲线、成交量柱与右侧五档挂单的联动变化。</p>
+              </div>
+            </div>
+
+            <!-- 右：动态五档盘口 + 逐笔成交 -->
+            <div class="orderbook-col">
+              <div class="orderbook-panel">
+                <div class="mini-panel-head">
+                  <span>五档盘口深度（手）</span>
+                  <span>委比 <strong id="simWeibi" class="mono text-up">+18.4%</strong></span>
+                </div>
+                <div class="ob-rows mono" id="askRows"></div>
+                <div class="ob-divider">
+                  <span>卖盘（绿=压单/阻力）</span>
+                  <span>买盘（红=托单/支撑）</span>
+                </div>
+                <div class="ob-rows mono" id="bidRows"></div>
+              </div>
+
+              <div class="tape-panel">
+                <div class="mini-panel-head">
+                  <span>实时逐笔成交明细</span>
+                  <span style="font-size:0.72rem;"><span class="text-up">B=主买</span> · <span class="text-down">S=主卖</span></span>
+                </div>
+                <div class="tape-list mono" id="tapeList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 【互动可视化 2】：量价关系与 K 线形态交互解码器 -->
+        <div class="lab-box" id="vpDecoder">
+          <div class="lab-header">
+            <div class="lab-title">
+              <span>📊 可视化教学 ②：六大经典量价关系与 K 线形态解码器</span>
+            </div>
+            <span style="font-size:0.8rem;color:var(--text-secondary);">悬停或点击图中任意 K 线查看 OHLC 与筹码详情</span>
+          </div>
+
+          <div class="vp-tabs" id="vpTabs">
+            <button class="btn btn-secondary btn-sm active" type="button" data-vp="bullRise">1. 量增价涨（健康主升）</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-vp="lockRise">2. 量缩价涨（筹码锁定）</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-vp="stagTop">3. 放量滞涨（见顶预警）</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-vp="shrinkPull">4. 缩量回踩（良性洗盘）</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-vp="breakDown">5. 放量破位（资金出逃）</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-vp="bottomDry">6. 地量地价（底部磨底）</button>
+          </div>
+
+          <div class="vp-grid">
+            <div class="chart-panel" style="position:relative;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--text-secondary);">
+                <span id="vpChartLabel" style="font-weight:700;color:var(--text-primary);">量增价涨 · 均线多头排列 + 成交量温和递升</span>
+                <span class="mono">
+                  <span style="color:#f59e0b;">— MA5</span> &nbsp;
+                  <span style="color:#38bdf8;">— MA10</span> &nbsp;
+                  <span style="color:#a855f7;">— MA20</span>
+                </span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="vpCanvas" height="300"></canvas>
+                <div class="vp-tooltip mono" id="vpTooltip"></div>
+              </div>
+            </div>
+
+            <div class="vp-info-card">
+              <span class="signal-badge signal-bull" id="vpBadge">多头强势信号</span>
+              <h3 id="vpTitle" style="font-size:1.1rem;">量增价涨：资金持续接力推升</h3>
+              <p id="vpSummary" style="font-size:0.86rem;color:var(--text-secondary);"></p>
+              <div style="border-top:1px solid var(--border-subtle);padding-top:10px;display:grid;gap:8px;font-size:0.84rem;">
+                <div><strong class="text-accent">核心确认条件：</strong><span id="vpConfirm"></span></div>
+                <div><strong class="text-avg">关键观察指标：</strong><span id="vpMetrics"></span></div>
+                <div><strong class="text-down">失效 / 风控位：</strong><span id="vpRisk"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         第 ③ 段：深挖（易混概念图文双栏 + 高亮框 + 市场情绪与黄白线模拟器）
+         ========================================================= -->
+    <section id="stage-3" class="stage-section" data-track-stage="3">
+      <div class="container">
+        <div class="stage-header">
+          <div>
+            <span class="stage-badge">第 3 步 / 6 · 易混概念深挖与大盘情绪透视</span>
+            <h2 class="stage-title">避开盘面四大陷阱，读懂“黄白线”真相</h2>
+            <p class="stage-desc">
+              散户亏损的 80%，往往不是看不懂指标，而是把“诱多出货”当成了“突破洗盘”，或在大盘情绪冰点强行重仓。
+            </p>
+          </div>
+        </div>
+
+        <!-- 图文横幅：量价陷阱 -->
+        <div class="media-banner">
+          <div class="media-banner-body">
+            <h3>警惕“天量不涨”与“无量假突破”</h3>
+            <p>
+              当股价连续大涨后，某一天突然放出近 3 个月最大成交量，但收盘却留下长上影线或十字星（换手率飙升至 20%~35% 以上），这意味着<strong>前期获利筹码正在借利好疯狂派发给追高散户</strong>。
+            </p>
+            <ul class="bullet-list">
+              <li><strong>位置决定性质</strong>：同样是放量长上影，低位突破首板常是“仙人指路”试盘；高位连涨 50% 后则是“避雷针”出货。</li>
+              <li><strong>看次日验证</strong>：如果次日低开且反抽无法越过前日上影线一半，基本确认见顶转弱。</li>
+            </ul>
+          </div>
+          <div class="media-banner-img">
+            <img src="media/volume-price-trap.jpg" alt="量价背离与主力诱多天花板可视化插画" />
+          </div>
+        </div>
+
+        <!-- 易混概念图文双栏对比卡 -->
+        <div class="confusion-grid">
+          <article class="card vs-card">
+            <div class="vs-card-title">
+              <span>易混 ①：真突破 vs 假突破（诱多）</span>
+              <span class="audio-tag">形态辨析</span>
+            </div>
+            <div class="vs-columns">
+              <div class="vs-col good">
+                <h4 class="text-up">✅ 真突破特征</h4>
+                <p>温和放量（1.5~2.5倍）一举越过前高平台，板块内有 3 只以上同涨助攻，3 日内回踩不破突破位。</p>
+              </div>
+              <div class="vs-col trap">
+                <h4 class="text-down">⚠️ 假突破陷阱</h4>
+                <p>盘中孤立脉冲冲高但量能断层，板块毫无响应，收盘跌回平台内部，留下长上影套牢追高盘。</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card vs-card">
+            <div class="vs-card-title">
+              <span>易混 ②：主力洗盘 vs 主力出货</span>
+              <span class="audio-tag">筹码辨析</span>
+            </div>
+            <div class="vs-columns">
+              <div class="vs-col good">
+                <h4 class="text-up">✅ 洗盘特征</h4>
+                <p>处于上涨初期或中继，回调缩量（低于前高量 50%），关键均线（MA10/MA20）支撑有效，恐慌盘出完即反包。</p>
+              </div>
+              <div class="vs-col trap">
+                <h4 class="text-down">⚠️ 出货特征</h4>
+                <p>高位放巨量滞涨或分时阶梯式砸盘，反抽无力且每次高点逐步降低，有效跌破均线后不再收回。</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card vs-card">
+            <div class="vs-card-title">
+              <span>易混 ③：托单护盘 vs 假托诱多</span>
+              <span class="audio-tag">盘口辨析</span>
+            </div>
+            <div class="vs-columns">
+              <div class="vs-col good">
+                <h4 class="text-up">✅ 真实承接</h4>
+                <p>股价回落到关键价位时，买一主动迎击吃掉卖单，成交明细红色主买（B）激增，迅速拉离成本区。</p>
+              </div>
+              <div class="vs-col trap">
+                <h4 class="text-down">⚠️ 假托单出货</h4>
+                <p>买二、买三堆起数千手巨单展示“很安全”，但股价纹丝不动且绿色主卖（S）不断对倒砸盘，一旦砸穿瞬间撤单。</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card vs-card">
+            <div class="vs-card-title">
+              <span>易混 ④：指数大涨 vs 赚钱效应</span>
+              <span class="audio-tag">大盘辨析</span>
+            </div>
+            <div class="vs-columns">
+              <div class="vs-col good">
+                <h4 class="text-up">✅ 普涨 / 题材共振</h4>
+                <p>黄线在上、白线在下，上涨家数超过 3500 家，涨停 60+ 且炸板率低于 25%，容错率高。</p>
+              </div>
+              <div class="vs-col trap">
+                <h4 class="text-down">⚠️ 赚指数亏钱</h4>
+                <p>白线大幅高于黄线（银行/三桶油护盘），上证飘红但超 3800 只个股绿盘，短线追高极易吃大面。</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- 高亮避坑框 -->
+        <div class="highlight-callout">
+          <strong>⚠️ 高亮口诀（每次下单前默念 3 秒）：</strong>
+          先看<strong>位置</strong>，再看<strong>板块</strong>，后看<strong>量能</strong>，最后看<strong>分时</strong>。如果大盘黄线在水下加速跳水、炸板率超过 40%，哪怕单只股票分时画得再好看，也要把仓位降到最低甚至空仓观望！
+        </div>
+
+        <!-- 【互动可视化 3】：A股市场广度与黄白线情绪模拟器 -->
+        <div class="lab-box" id="breadthLab">
+          <div class="lab-header">
+            <div class="lab-title">
+              <span>🌡️ 互动仪表盘 ③：大盘黄白线格局与市场情绪温度模拟器</span>
+            </div>
+            <div class="tab-group" id="marketPresetTabs">
+              <button class="tab-btn active" type="button" data-market="bull">普涨主升浪</button>
+              <button class="tab-btn" type="button" data-market="theme">指数搭台题材唱戏</button>
+              <button class="tab-btn" type="button" data-market="split">权重护盘·黄白劈叉</button>
+              <button class="tab-btn" type="button" data-market="freeze">退潮冰点·核按钮</button>
+            </div>
+          </div>
+
+          <div class="breadth-grid">
+            <div class="chart-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;">
+                <strong id="marketChartTitle">上证领先分时：白线（大盘权重）vs 黄线（中小盘等权）</strong>
+                <span class="mono"><span style="color:var(--text-primary);font-weight:700;">— 白线权重</span> &nbsp; <span class="text-avg">— 黄线中小盘</span></span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="breadthCanvas" height="235"></canvas>
+              </div>
+              <div style="margin-top:6px;">
+                <div style="font-size:0.76rem;color:var(--text-secondary);margin-bottom:6px;">全市场 ~5300 只个股涨跌幅分布</div>
+                <div class="breadth-bars" id="breadthBars"></div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div class="kpi-mini-grid mono">
+                <div class="kpi-mini">
+                  <div class="lbl">全市场预估成交额</div>
+                  <div class="val text-accent" id="mTurnover">1.68 万亿</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="lbl">涨跌家数比</div>
+                  <div class="val text-up" id="mUpDown">4320 涨 / 890 跌</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="lbl">封板 / 炸板率</div>
+                  <div class="val" id="mLimitStats">108 板 · 炸板 16%</div>
+                </div>
+                <div class="kpi-mini">
+                  <div class="lbl">市场连板高度</div>
+                  <div class="val text-avg" id="mHeight">6 连板</div>
+                </div>
+              </div>
+
+              <div class="thermometer-wrap">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;">
+                  <strong>情绪温度计</strong>
+                  <strong id="mTempLabel" class="mono text-up">86° · 亢奋主升</strong>
+                </div>
+                <div class="thermo-bar">
+                  <div class="thermo-needle" id="mThermoNeedle" style="left:86%;"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);">
+                  <span>0° 极度冰点</span>
+                  <span>35° 分歧震荡</span>
+                  <span>70° 活跃主升</span>
+                  <span>100° 高潮预警</span>
+                </div>
+              </div>
+
+              <div class="card" style="background:var(--bg-surface);padding:14px;">
+                <div style="font-size:0.8rem;color:var(--accent);font-weight:700;margin-bottom:4px;">📌 对应盘面应对策略（教学参考）</div>
+                <p id="mStrategyText" style="font-size:0.84rem;color:var(--text-secondary);"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         第 ④ 段：对比（流派方案对比卡 + 经典案例逐帧复盘剧场 + 语音）
+         ========================================================= -->
+    <section id="stage-4" class="stage-section" data-track-stage="4">
+      <div class="container">
+        <div class="stage-header">
+          <div>
+            <span class="stage-badge">第 4 步 / 6 · 方法对比与经典实战案例教学</span>
+            <h2 class="stage-title">看盘流派对比 & 四大经典盘面复盘剧场</h2>
+            <p class="stage-desc">
+              不同周期与性格适合不同的看盘体系。先客观对比四种主流看盘思路，再在案例剧场中逐帧拆解真实感十足的经典攻防战例。
+            </p>
+          </div>
+        </div>
+
+        <!-- 语音导览 3 -->
+        <div class="audio-guide" data-audio-id="compare">
+          <div class="audio-guide-row">
+            <button class="audio-play-btn" type="button" aria-label="播放第4段语音讲解">▶</button>
+            <div class="audio-meta">
+              <div class="audio-title">
+                <span>🎧 语音讲解 ③：早盘抢筹 vs 尾盘偷袭，如何用案例练出盘感？</span>
+                <span class="audio-tag">约 33 秒</span>
+              </div>
+              <div class="audio-progress-wrap">
+                <div class="audio-bar" title="点击进度条跳转播放位置"><div class="audio-bar-fill"></div></div>
+                <span class="audio-time mono">00:00 / 00:33</span>
+              </div>
+            </div>
+            <div class="voice-controls">
+              <div class="voice-pill-group" role="group" aria-label="切换讲解音色">
+                <button class="voice-opt active" type="button" data-voice="male">🎙️ 沉稳男声</button>
+                <button class="voice-opt" type="button" data-voice="female">🎙️ 温润女声</button>
+              </div>
+              <button class="voice-rate-btn mono" type="button" title="切换播放语速">1.0x</button>
+              <button class="btn btn-secondary btn-sm audio-script-toggle" type="button">展开文字稿</button>
+            </div>
+          </div>
+          <div class="audio-transcript">
+            高手看盘从不孤立看一只股票，而是横向对比多维信号与历史经典案例。比如看早盘抢筹与尾盘偷袭：早盘放量突破需要承接全天抛压，多为主动做多；尾盘最后十五分钟突然直线拉升，成本低但次日极易低开闷杀。在下方实战案例剧场中，你可以逐帧回放弱转强反包、高位放量滞涨逃生、情绪冰点共振和尾盘诱多陷阱四种典型盘面，体会资金博弈的底层逻辑。
+          </div>
+        </div>
+
+        <!-- 四大看盘方法方案对比卡 -->
+        <div class="compare-grid">
+          <article class="card compare-card">
+            <h3>趋势量价波段 <span class="audio-tag">新手友好</span></h3>
+            <p style="font-size:0.83rem;color:var(--text-secondary);">依托均线多头与量能放大，在缩量回踩支撑位介入，不追日内情绪高点。</p>
+            <div class="compare-kv">
+              <div><span>适用行情</span><span>慢牛 / 结构性主线</span></div>
+              <div><span>核心指标</span><span>MA20 + 量价堆 + 板块中军</span></div>
+              <div><span>盯盘强度</span><span>低（早晚各看 20 分钟）</span></div>
+              <div><span>主要短板</span><span>熊市单边阴跌易钝化</span></div>
+            </div>
+          </article>
+
+          <article class="card compare-card">
+            <h3>情绪周期龙头 <span class="audio-tag">进阶方法</span></h3>
+            <p style="font-size:0.83rem;color:var(--text-secondary);">聚焦市场最强主线与辨识度核心，在情绪冰点转暖或分歧转一致时切入。</p>
+            <div class="compare-kv">
+              <div><span>适用行情</span><span>活跃题材 / 成交放量</span></div>
+              <div><span>核心指标</span><span>连板梯队 + 炸板率 + 弱转强</span></div>
+              <div><span>盯盘强度</span><span>高（重点盯 9:20-10:00）</span></div>
+              <div><span>主要短板</span><span>退潮期波动大，考验止损</span></div>
+            </div>
+          </article>
+
+          <article class="card compare-card">
+            <h3>集合竞价试盘 <span class="audio-tag">短线专精</span></h3>
+            <p style="font-size:0.83rem;color:var(--text-secondary);">通过 9:20-9:25 竞价量额、高开幅度与板块联动，捕捉强预期资金共识。</p>
+            <div class="compare-kv">
+              <div><span>适用行情</span><span>强主线加速 / 政策催化</span></div>
+              <div><span>核心指标</span><span>竞价金额 + 9:20后红柱</span></div>
+              <div><span>盯盘强度</span><span>极高（浓缩在 10 分钟）</span></div>
+              <div><span>主要短板</span><span>容易遭遇竞价一致后兑现</span></div>
+            </div>
+          </article>
+
+          <article class="card compare-card">
+            <h3>尾盘低吸博弈 <span class="audio-tag">规避日内</span></h3>
+            <p style="font-size:0.83rem;color:var(--text-secondary);">在 14:30 后大盘格局明朗时，低吸当日抗跌、全天承接稳健的趋势标的。</p>
+            <div class="compare-kv">
+              <div><span>适用行情</span><span>震荡轮动 / 避开 T+1 风险</span></div>
+              <div><span>核心指标</span><span>尾盘均线支撑 + 板块抗跌</span></div>
+              <div><span>盯盘强度</span><span>中低（14:30-14:55）</span></div>
+              <div><span>主要短板</span><span>忌追 14:48 突然直拉的偷袭股</span></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- 【经典案例逐帧复盘剧场】 -->
+        <div class="lab-box" id="caseTheatre">
+          <div class="lab-header">
+            <div class="lab-title">
+              <span>🎬 经典案例教学剧场：K 线定位 + 当日分时逐帧动画复盘</span>
+            </div>
+            <button class="btn btn-primary btn-sm" id="caseReplayBtn" type="button">▶ 重播该案例分时动画</button>
+          </div>
+
+          <div class="case-tabs" id="caseTabs">
+            <button class="scenario-btn active" type="button" data-case="0">
+              <strong>案例 1 · 弱转强爆量反包</strong>
+              <span>买点教学 · 竞价超预期抢筹</span>
+            </button>
+            <button class="scenario-btn" type="button" data-case="1">
+              <strong>案例 2 · 高位滞涨逃生战</strong>
+              <span>卖点教学 · 巨量背离跌破黄线</span>
+            </button>
+            <button class="scenario-btn" type="button" data-case="2">
+              <strong>案例 3 · 冰点共振先锋龙</strong>
+              <span>周期教学 · 大盘冰点率先翻红</span>
+            </button>
+            <button class="scenario-btn" type="button" data-case="3">
+              <strong>案例 4 · 尾盘偷袭闷杀局</strong>
+              <span>避坑教学 · 14:48直拉次日低开</span>
+            </button>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+            <div>
+              <h3 id="caseTitle" style="font-size:1.12rem;">案例 1：算力主线核心 · 烂板后的竞价“弱转强”反包</h3>
+              <p id="caseSubtitle" style="font-size:0.84rem;color:var(--text-secondary);">教学脱敏案例 · 还原资金如何从“分歧”快速切向“一致”</p>
+            </div>
+            <span class="signal-badge signal-bull" id="caseResultTag">典型经典买点教学</span>
+          </div>
+
+          <div class="case-charts-grid">
+            <div class="chart-panel">
+              <div style="font-size:0.8rem;font-weight:700;display:flex;justify-content:space-between;">
+                <span>左图：前 12 日 K 线位置背景</span>
+                <span class="text-accent mono" id="caseKlineNote">高亮柱 = 教学当日</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="caseKlineCanvas" height="230"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-panel">
+              <div style="font-size:0.8rem;font-weight:700;display:flex;justify-content:space-between;">
+                <span>右图：当日关键分时动画复盘</span>
+                <span class="text-avg mono" id="caseIntradayNote">标注点 = 关键决策时刻</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="caseIntradayCanvas" height="230"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- 四维复盘拆解 -->
+          <div class="case-analysis-grid">
+            <div class="case-dim">
+              <strong>1. 大盘与情绪背景</strong>
+              <p id="caseDim1"></p>
+            </div>
+            <div class="case-dim">
+              <strong>2. 板块梯队共振</strong>
+              <p id="caseDim2"></p>
+            </div>
+            <div class="case-dim">
+              <strong>3. 量价与分时信号</strong>
+              <p id="caseDim3"></p>
+            </div>
+            <div class="case-dim">
+              <strong>4. 盘口关键细节</strong>
+              <p id="caseDim4"></p>
+            </div>
+          </div>
+
+          <div class="case-compare-row">
+            <div class="vs-col trap">
+              <h4 class="text-down">❌ 常见散户误区</h4>
+              <p id="caseWrong"></p>
+            </div>
+            <div class="vs-col good">
+              <h4 class="text-up">✅ 专业看盘拆解思路</h4>
+              <p id="caseRight"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         第 ⑤ 段：测验（进度条 + 带图实战题 + 上/下一题 + 即时解析 + 最佳成绩）
+         ========================================================= -->
+    <section id="stage-5" class="stage-section" data-track-stage="5">
+      <div class="container">
+        <div class="stage-header">
+          <div>
+            <span class="stage-badge">第 5 步 / 6 · 先学习，后检验</span>
+            <h2 class="stage-title">A股实战看盘能力测验（含盘面读图题）</h2>
+            <p class="stage-desc">
+              8 道精选实战场景题，即时给出正误反馈与原理解析，历史最佳成绩自动保存在本地浏览器中。
+            </p>
+          </div>
+          <div class="progress-pill">
+            <span>🏆 历史最佳：<strong id="bestScoreDisplay" class="mono text-accent">未测验</strong></span>
+          </div>
+        </div>
+
+        <div class="quiz-shell" id="quizShell">
+          <div class="quiz-top">
+            <span id="quizCounter" class="mono" style="font-weight:700;color:var(--accent);">第 1 题 / 共 8 题</span>
+            <span id="quizLiveScore" class="mono" style="font-size:0.86rem;color:var(--text-secondary);">当前得分：0</span>
+          </div>
+          <div class="quiz-progress-track">
+            <div class="quiz-progress-fill" id="quizProgressFill"></div>
+          </div>
+
+          <div id="quizQuestionArea">
+            <div class="quiz-body-grid" id="quizBodyGrid">
+              <div class="quiz-visual-box" id="quizVisualBox" style="display:none;">
+                <canvas id="quizCanvas" height="220"></canvas>
+                <div class="quiz-visual-caption" id="quizVisualCaption"></div>
+              </div>
+
+              <div>
+                <div class="quiz-question" id="quizQuestionText"></div>
+                <div class="quiz-options" id="quizOptions"></div>
+                <div class="quiz-explain" id="quizExplain"></div>
+              </div>
+            </div>
+
+            <div class="quiz-footer">
+              <button class="btn btn-secondary btn-sm" id="quizPrevBtn" type="button">← 上一题</button>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary btn-sm" id="quizNextBtn" type="button">下一题 →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-result" id="quizResultArea" style="display:none;">
+            <span class="stage-badge" id="quizRankBadge">评级</span>
+            <div class="quiz-score-big mono" id="quizFinalScore">100 分</div>
+            <p id="quizResultMsg" style="color:var(--text-secondary);max-width:560px;margin:0 auto 18px;"></p>
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="quizRetryBtn" type="button">↺ 重新挑战</button>
+              <button class="btn btn-secondary" id="quizReviewBtn" type="button">🔍 回到题目复看解析</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         第 ⑥ 段：建议（每日看盘 SOP 清单 + 铁律卡 + 合规提醒 + 语音）
+         ========================================================= -->
+    <section id="stage-6" class="stage-section" data-track-stage="6">
+      <div class="container">
+        <div class="stage-header">
+          <div>
+            <span class="stage-badge">第 6 步 / 6 · 实战落地与合规风控</span>
+            <h2 class="stage-title">A股全天看盘 SOP 清单与风控铁律</h2>
+            <p class="stage-desc">
+              把看盘变成可重复执行的纪律，而不是情绪化的追涨杀跌。点击下方时段卡片可勾选你的每日实战执行进度。
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="progress-pill">今日 SOP：<strong id="sopCountDisplay" class="mono text-accent">0 / 6</strong></span>
+            <button class="btn btn-secondary btn-sm" id="sopResetBtn" type="button">清空勾选</button>
+          </div>
+        </div>
+
+        <!-- 语音导览 4 -->
+        <div class="audio-guide" data-audio-id="sop">
+          <div class="audio-guide-row">
+            <button class="audio-play-btn" type="button" aria-label="播放第6段语音讲解">▶</button>
+            <div class="audio-meta">
+              <div class="audio-title">
+                <span>🎧 语音总结 ④：每日看盘节奏与仓位风控第一课</span>
+                <span class="audio-tag">约 35 秒</span>
+              </div>
+              <div class="audio-progress-wrap">
+                <div class="audio-bar" title="点击进度条跳转播放位置"><div class="audio-bar-fill"></div></div>
+                <span class="audio-time mono">00:00 / 00:35</span>
+              </div>
+            </div>
+            <div class="voice-controls">
+              <div class="voice-pill-group" role="group" aria-label="切换讲解音色">
+                <button class="voice-opt active" type="button" data-voice="male">🎙️ 沉稳男声</button>
+                <button class="voice-opt" type="button" data-voice="female">🎙️ 温润女声</button>
+              </div>
+              <button class="voice-rate-btn mono" type="button" title="切换播放语速">1.0x</button>
+              <button class="btn btn-secondary btn-sm audio-script-toggle" type="button">展开文字稿</button>
+            </div>
+          </div>
+          <div class="audio-transcript">
+            最后送你一套可落地的每日看盘标准化流程。盘前梳理隔夜消息与连板梯队；9点20分后紧盯竞价异动与板块开盘强度；9点30分到10点把握黄金半小时成交额与主线确认；午间复盘炸板率与黄白线剪刀差；尾盘观察资金抢筹与次日先手。请务必牢记风险提示：本网站所有案例与方法仅供金融科普与教学演练，不构成任何投资建议，股市有风险，严控仓位与止损永远是第一课。
+          </div>
+        </div>
+
+        <!-- 时段节奏视觉图 -->
+        <div class="media-banner">
+          <div class="media-banner-img">
+            <img src="media/sop-timeline.jpg" alt="A股全天四大黄金交易时段视觉节拍图" />
+          </div>
+          <div class="media-banner-body">
+            <h3>看盘重在“抓关键窗口”，而非 4 小时死盯屏幕</h3>
+            <p>
+              A股全天交易 4 小时，但真正决定方向与筹码归属的核心窗口往往集中在<strong>集合竞价后 5 分钟（9:20-9:25）、开盘黄金半小时（9:30-10:00）以及尾盘半小时（14:30-15:00）</strong>。垃圾时间频繁盯盘反而容易引发冲动交易。
+            </p>
+            <div class="dim-tags">
+              <span class="tag-chip">9:20 辨真假竞价</span>
+              <span class="tag-chip">9:45 估全天量能</span>
+              <span class="tag-chip">11:30 查炸板率</span>
+              <span class="tag-chip">14:45 辨抢筹/偷袭</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 可勾选每日看盘 SOP 清单 -->
+        <div class="sop-checklist" id="sopChecklist">
+          <label class="sop-item" data-sop="0">
+            <input type="checkbox" class="sop-checkbox" />
+            <div>
+              <div class="sop-time">08:30 - 09:15 · 盘前准备</div>
+              <h4>梳理隔夜消息与主线自选池</h4>
+              <p>检查外盘/汇率与重大产业政策；将核心板块的龙头、中军、补涨分类置顶，不临时盲目搜股。</p>
+            </div>
+          </label>
+          <label class="sop-item" data-sop="1">
+            <input type="checkbox" class="sop-checkbox" />
+            <div>
+              <div class="sop-time">09:15 - 09:25 · 集合竞价</div>
+              <h4>过滤 9:20 前虚挂，锁死真抢筹</h4>
+              <p>9:20 后观察哪些板块集体红盘高开、竞价金额放大且匹配价上移；剔除 9:20 瞬间撤单的标的。</p>
+            </div>
+          </label>
+          <label class="sop-item" data-sop="2">
+            <input type="checkbox" class="sop-checkbox" />
+            <div>
+              <div class="sop-time">09:30 - 10:00 · 黄金半小时</div>
+              <h4>估算全天量能，确认日内主线</h4>
+              <p>开盘 15~30 分钟看全市场放量还是缩量，观察黄白线位置与率先形成涨停梯队的核心主线。</p>
+            </div>
+          </label>
+          <label class="sop-item" data-sop="3">
+            <input type="checkbox" class="sop-checkbox" />
+            <div>
+              <div class="sop-time">10:00 - 11:30 · 承接检验</div>
+              <h4>盯均价黄线支撑与板块炸板率</h4>
+              <p>强势标的回踩黄线缩量企稳；若主线接连炸板、跟风回落，立即停止追高并收紧止盈位。</p>
+            </div>
+          </label>
+          <label class="sop-item" data-sop="4">
+            <input type="checkbox" class="sop-checkbox" />
+            <div>
+              <div class="sop-time">13:00 - 14:30 · 午后风控</div>
+              <h4>观察资金回流与防 14:00 跳水</h4>
+              <p>午后若指数缩量横盘后跌破早盘低点，保持耐心不急于补仓；重点留意抗跌且均线上移的标的。</p>
+            </div>
+          </label>
+          <label class="sop-item" data-sop="5">
+            <input type="checkbox" class="sop-checkbox" />
+            <div>
+              <div class="sop-time">14:30 - 15:30 · 尾盘与复盘</div>
+              <h4>辨别尾盘真伪并完成 15 分钟复盘</h4>
+              <p>警惕 14:48 孤立直拉的偷袭股；收盘记录当日涨跌家数、成交额、连板梯队与次日预案。</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- 四条实战风控铁律 -->
+        <div class="iron-rules">
+          <article class="card">
+            <div class="dim-num mono">RULE 01</div>
+            <h3 style="font-size:0.98rem;margin-bottom:6px;">买前先定止损位</h3>
+            <p style="font-size:0.82rem;color:var(--text-secondary);">下单前明确“跌破哪根均线/支撑位必须离场”，永远不做无底线的死扛。</p>
+          </article>
+          <article class="card">
+            <div class="dim-num mono">RULE 02</div>
+            <h3 style="font-size:0.98rem;margin-bottom:6px;">不追孤立无板块脉冲</h3>
+            <p style="font-size:0.82rem;color:var(--text-secondary);">单兵直线拉升而同板块毫无配合的标的，次日溢价极低，宁可错过绝不冲动追高。</p>
+          </article>
+          <article class="card">
+            <div class="dim-num mono">RULE 03</div>
+            <h3 style="font-size:0.98rem;margin-bottom:6px;">弱市降仓位保本金</h3>
+            <p style="font-size:0.82rem;color:var(--text-secondary);">当情绪温度低于 30°、全市场缩量且炸板率高企时，轻仓或空仓就是最好的进攻。</p>
+          </article>
+          <article class="card">
+            <div class="dim-num mono">RULE 04</div>
+            <h3 style="font-size:0.98rem;margin-bottom:6px;">持续复盘验证假设</h3>
+            <p style="font-size:0.82rem;color:var(--text-secondary);">任何技术指标都有失效概率，坚持记录每笔交易的盘面依据与结果，迭代自己的系统。</p>
+          </article>
+        </div>
+
+        <!-- 必备：合规与风险提示 -->
+        <div class="compliance-box">
+          <h3>⚖️ 金融科普声明与合规风险提示</h3>
+          <p>
+            1. 本学习网站仅用于 <strong>A股基础交易规则、盘面数据结构与技术分析方法论的科普教学</strong>，页面中所有走势图、盘口数据、成交明细及实战案例均为教学脱敏与模拟数据，不指代任何真实上市证券。<br />
+            2. 本站保持绝对中立，<strong>不推荐任何具体股票、基金、看盘软件、券商或投资机构</strong>，亦不构成任何形式的证券投资咨询、买卖建议或收益承诺。<br />
+            3. 证券市场受宏观经济、政策变动与流动性等多重因素影响，历史形态与技术规律不代表未来表现。<strong>股市有风险，入市需谨慎</strong>，请结合自身风险承受能力独立决策。
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>A股看盘实战学院 · 纯原生 HTML/CSS/Canvas 交互式金融科普学习站</p>
+      <p style="margin-top:6px;">学习进度、主题偏好、SOP 勾选与测验最佳成绩均保存在您的本地浏览器（LocalStorage）</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
