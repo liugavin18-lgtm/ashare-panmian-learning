@@ -19,7 +19,8 @@
   const timers = {
     intraday: null,
     caseAnim: null,
-    audioTick: null
+    audioTick: null,
+    stageRaf: null
   };
 
   // 默认持久化状态
@@ -213,13 +214,664 @@
   }
 
   /* =====================================================================
-     2. 语音导览引擎（优先播神经网络 MP3 双音色 + 进度拖拽 + 语速 + Web Speech 兜底）
+     2. 语音导览引擎 + 17 幕音画同步互动演示舞台（Synced Visual Storyboard）
      ===================================================================== */
   let activeAudioGuide = null;
   let activeHtmlAudio = null;
   let audioElapsed = 0;
   let audioDuration = 45;
   const VOICE_RATES = [1.0, 1.25, 1.5, 0.85];
+
+  // 每条语音的同步分镜剧本（按 0.0~1.0 相对时间比例映射，完美适配男/女声及任意倍速）
+  const audioStoryboards = {
+    intro: [
+      {
+        startRatio: 0.00, timeLbl: "00:00", scene: "fiveFunnel",
+        title: "五维看盘决策漏斗",
+        sub: "大盘 → 情绪 → 板块 → 量价 → 分时",
+        caption: "看盘不是猜红绿涨跌，而是通过大盘、情绪、板块、量价、分时五层漏斗层层过滤出高胜率机会。"
+      },
+      {
+        startRatio: 0.28, timeLbl: "00:08", scene: "topDownFlow",
+        title: "自上而下核心口诀",
+        sub: "定仓位 → 选主线 → 找买点",
+        caption: "牢记职业口诀：先看大盘定仓位，再看板块选主线，最后才看个股分时图找精准买点。"
+      },
+      {
+        startRatio: 0.56, timeLbl: "00:17", scene: "aShareRules",
+        title: "A股三大核心交易制度",
+        sub: "红涨绿跌 · T+1 · 10%/20%/30%涨跌停",
+        caption: "先吃透底层规则：红涨绿跌、股票 T+1（当日买次日卖），以及主板 10%、创/科 20%、北交所 30% 涨跌停限制。"
+      },
+      {
+        startRatio: 0.80, timeLbl: "00:24", scene: "noiseVsFrame",
+        title: "全局框架 vs 情绪噪点",
+        sub: "告别盯分时焦虑，建立稳定交易视角",
+        caption: "先建立全局坐标框架，才能屏蔽盘中无意义的红绿波动噪音，不被主力情绪化洗盘甩下车。"
+      }
+    ],
+    principle: [
+      {
+        startRatio: 0.00, timeLbl: "00:00", scene: "aucFake",
+        title: "9:15-9:20 集合竞价演戏",
+        sub: "可撤单区间：虚挂涨停试盘与撤单跳水",
+        caption: "盘前 9:15-9:20 允许撤单，主力常挂涨停假单诱多吸睛，9:19:55 突然撤单让匹配价原形毕露。"
+      },
+      {
+        startRatio: 0.20, timeLbl: "00:08", scene: "aucSnipe",
+        title: "9:20 爆量比 & 9:24:50 抢筹",
+        sub: "不可撤单区 + 红绿未匹配虚柱 + 尾秒偷袭",
+        caption: "9:20 后进入不可撤单区，紧盯竞价爆量比（≥10%）、上方红色未匹配买单虚柱与 9:24:50 尾秒抢筹。"
+      },
+      {
+        startRatio: 0.44, timeLbl: "00:18", scene: "intradayDuel",
+        title: "分时白线 vs 均价黄线攻防",
+        sub: "缩量回踩黄线买点 vs 跌破反抽无力逃生",
+        caption: "均价黄线即当日全体买方平均成本：强势股回踩黄线缩量企稳；放量跌破且反抽不过即转弱逃生信号。"
+      },
+      {
+        startRatio: 0.66, timeLbl: "00:27", scene: "tickCompare",
+        title: "Level-2 逐笔“大单少笔”密码",
+        sub: "980手/3笔(机构扫货) vs 980手/92笔(散户)",
+        caption: "看右侧分时成交明细必须盯“笔数”：手数大但笔数极少是机构/大游资真扫货；笔数密密麻麻则是散户拥挤。"
+      },
+      {
+        startRatio: 0.85, timeLbl: "00:35", scene: "volEstBar",
+        title: "开盘 15 分钟预估全天量能",
+        sub: "首 15 分 × 8.5 → 提前辨真放量还是缩量",
+        caption: "利用早盘首 15 分钟成交额 ×8.5 经验倍率，9:45 即可预判全天是否温和放量或天量分歧。"
+      }
+    ],
+    compare: [
+      {
+        startRatio: 0.00, timeLbl: "00:00", scene: "caseEastMoney",
+        title: "东方财富 · 900.38亿史诗天量",
+        sub: "2024.10.09 冲+19%滞涨收+2.22%逃生课",
+        caption: "2024年10月9日东方财富创 900.38 亿破纪录天量（换手 25.92%），封板失败跌破黄线，是教科书级天量逃生课。"
+      },
+      {
+        startRatio: 0.28, timeLbl: "00:10", scene: "caseHuaqiang",
+        title: "深圳华强 · 17天16板(+377%)",
+        sub: "2024.08-09 竞价弱转强与 9.9 跌停拐点",
+        caption: "华为海思总龙头 17 天 16 板完整演绎分歧转一致弱转强，而在 9 月 6 日 41.55 元极值后，9 月 9 日直接开盘跌停拐点。"
+      },
+      {
+        startRatio: 0.54, timeLbl: "00:19", scene: "caseInnolight",
+        title: "中际旭创 · 800G 机构趋势中军",
+        sub: "2023.03-06 沿 MA10/MA20 缩量回踩主升",
+        caption: "2023 年 AI 算力光模块容量中军从 32 元起步数倍主升，典型“放量突破 → 缩量回踩 MA10 → 45°阶梯推进”。"
+      },
+      {
+        startRatio: 0.77, timeLbl: "00:28", scene: "caseDazhong",
+        title: "大众交通 · 33.22% 死亡换手",
+        sub: "2024.07.31 52亿巨量换手与筑顶派发警钟",
+        caption: "连涨 265% 至 10.20 元后，7 月 31 日换手飙至 33.22% 且散户席位霸榜，高位死亡换手敲响只卖不买警钟。"
+      }
+    ],
+    sop: [
+      {
+        startRatio: 0.00, timeLbl: "00:00", scene: "sopMorning",
+        title: "盘前梳理 & 9:20 竞价筛选",
+        sub: "过滤隔夜消息 → 9:20 剔除假单锁主线",
+        caption: "盘前梳理隔夜催化与连板梯队；9:20 后淘汰虚挂撤单，锁定板块集体红盘高开的真强势方向。"
+      },
+      {
+        startRatio: 0.26, timeLbl: "00:09", scene: "sopGolden",
+        title: "9:30-10:00 黄金半小时与午盘复盘",
+        sub: "测全天成交额 + 盯炸板率与黄白线剪刀差",
+        caption: "开盘半小时定全天量能与主线归属；午间重点复盘炸板率是否飙升、白黄线是否劈叉。"
+      },
+      {
+        startRatio: 0.52, timeLbl: "00:18", scene: "sopTail",
+        title: "尾盘真抢筹 vs 14:48 孤立偷袭",
+        sub: "14:30 板块共振稳推 vs 14:48 无量直拉陷阱",
+        caption: "尾盘辨别真伪：14:30 温和放量叠加板块抗跌可作先手观察；14:48 孤立直拉 80% 次日低开闷杀。"
+      },
+      {
+        startRatio: 0.75, timeLbl: "00:26", scene: "sopRisk",
+        title: "仓位风控铁律与合规第一课",
+        sub: "单笔止损 ≤1.5% · 情绪仓位矩阵 · 审慎决策",
+        caption: "严控仓位与止损永远是第一课：弱市降仓保本金，本站仅作金融科普教学，不构成投资建议。"
+      }
+    ]
+  };
+
+  // 记录每条语音当前选中的分镜索引
+  const stageSelectedChapter = { intro: 0, principle: 0, compare: 0, sop: 0 };
+  let stageAnimPhase = 0;
+
+  function drawAudioStoryboardScene(canvas, sceneName, phase) {
+    if (!canvas) return;
+    const { ctx, width, height } = setupCanvas(canvas, 220);
+    const c = getThemeColors();
+    const p = phase % 1; // 0..1 循环动画相位
+    const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+
+    ctx.fillStyle = c.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    // 柔和背景网格
+    ctx.strokeStyle = c.grid;
+    ctx.lineWidth = 1;
+    for (let x = 32; x < width; x += 48) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+    }
+    for (let y = 32; y < height; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+    }
+
+    const drawPillLabel = (x, y, txt, strokeCol, textCol) => {
+      ctx.font = "bold 11px sans-serif";
+      const tw = ctx.measureText(txt).width + 14;
+      const bx = Math.min(width - tw - 6, Math.max(6, x - tw / 2));
+      const by = Math.min(height - 22, Math.max(6, y));
+      ctx.fillStyle = c.labelBg;
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 1.2;
+      drawRoundRect(ctx, bx, by, tw, 20, 6);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = textCol || "#f8fafc";
+      ctx.textAlign = "left";
+      ctx.fillText(txt, bx + 7, by + 13.5);
+    };
+
+    if (sceneName === "fiveFunnel") {
+      const layers = [
+        { name: "1. 大盘指数 & 全市场成交额", w: 0.86, col: c.accent },
+        { name: "2. 市场情绪温度 & 炸板率", w: 0.72, col: "#22d3ee" },
+        { name: "3. 主线板块梯队（龙头/中军）", w: 0.58, col: c.avgLine },
+        { name: "4. K线趋势位置 & 成交量柱", w: 0.44, col: "#f97316" },
+        { name: "5. 分时均价线 & 五档逐笔买点", w: 0.34, col: c.up }
+      ];
+      const activeIdx = Math.floor(p * 5) % 5;
+      layers.forEach((ly, i) => {
+        const bw = (width - 40) * ly.w;
+        const bx = (width - bw) / 2;
+        const by = 16 + i * 38;
+        const isLit = i <= activeIdx;
+        ctx.fillStyle = isLit ? (c.isLight ? "rgba(2,132,199,0.12)" : "rgba(56,189,248,0.16)") : (c.isLight ? "#f1f5f9" : "rgba(30,41,59,0.7)");
+        ctx.strokeStyle = i === activeIdx ? ly.col : (isLit ? ly.col : c.grid);
+        ctx.lineWidth = i === activeIdx ? 2.2 : 1.1;
+        drawRoundRect(ctx, bx, by, bw, 30, 8);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = i === activeIdx ? ly.col : c.priceLine;
+        ctx.font = i === activeIdx ? "bold 12px sans-serif" : "11.5px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ly.name, width / 2, by + 19);
+      });
+    } else if (sceneName === "topDownFlow") {
+      const nodes = [
+        { x: width * 0.19, title: "① 看大盘", sub: "定仓位 (0~7成)", col: c.accent },
+        { x: width * 0.50, title: "② 看板块", sub: "选最强主线梯队", col: c.avgLine },
+        { x: width * 0.81, title: "③ 看分时", sub: "找低吸/突破买点", col: c.up }
+      ];
+      // 连线与流动光球
+      ctx.strokeStyle = c.borderStrong || c.accent;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(nodes[0].x, 96); ctx.lineTo(nodes[2].x, 96); ctx.stroke();
+      const pulseX = nodes[0].x + (nodes[2].x - nodes[0].x) * p;
+      ctx.fillStyle = c.accent;
+      ctx.beginPath(); ctx.arc(pulseX, 96, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(56,189,248,0.28)";
+      ctx.beginPath(); ctx.arc(pulseX, 96, 15, 0, Math.PI * 2); ctx.fill();
+
+      nodes.forEach((n, idx) => {
+        const bw = Math.min(138, width * 0.27);
+        const bx = n.x - bw / 2, by = 54;
+        const active = Math.abs(pulseX - n.x) < 60;
+        ctx.fillStyle = c.isLight ? "#ffffff" : "#131e33";
+        ctx.strokeStyle = active ? n.col : c.grid;
+        ctx.lineWidth = active ? 2.5 : 1.4;
+        drawRoundRect(ctx, bx, by, bw, 84, 12);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = n.col;
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(n.title, n.x, by + 34);
+        ctx.fillStyle = c.axisText;
+        ctx.font = "11px sans-serif";
+        ctx.fillText(n.sub, n.x, by + 60);
+      });
+      drawPillLabel(width / 2, 166, "切忌顺序倒置：先看大盘再看个股，胜率翻倍", c.accent);
+    } else if (sceneName === "aShareRules") {
+      const colW = (width - 44) / 3;
+      // 栏1: 红涨绿跌
+      const x1 = 14;
+      ctx.strokeStyle = c.grid; drawRoundRect(ctx, x1, 18, colW, 184, 10); ctx.stroke();
+      ctx.fillStyle = c.priceLine; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("① 红涨绿跌", x1 + colW / 2, 40);
+      const lift = Math.sin(p * Math.PI * 2) * 8;
+      ctx.fillStyle = c.up; ctx.fillRect(x1 + colW * 0.26, 76 - lift, 22, 64 + lift);
+      ctx.fillStyle = c.down; ctx.fillRect(x1 + colW * 0.58, 96 + lift, 22, 54 - lift);
+      ctx.fillStyle = c.up; ctx.font = "bold 11px sans-serif"; ctx.fillText("阳线涨", x1 + colW * 0.26 + 11, 166);
+      ctx.fillStyle = c.down; ctx.fillText("阴线跌", x1 + colW * 0.58 + 11, 166);
+
+      // 栏2: T+1
+      const x2 = 22 + colW;
+      ctx.strokeStyle = c.grid; drawRoundRect(ctx, x2, 18, colW, 184, 10); ctx.stroke();
+      ctx.fillStyle = c.priceLine; ctx.font = "bold 12px sans-serif";
+      ctx.fillText("② 股票 T+1 制度", x2 + colW / 2, 40);
+      ctx.fillStyle = c.up; drawRoundRect(ctx, x2 + 16, 62, colW - 32, 34, 7); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 11.5px sans-serif"; ctx.fillText("T 日：买入成交", x2 + colW / 2, 83);
+      ctx.fillStyle = c.avgLine; ctx.font = "bold 11px sans-serif"; ctx.fillText("🔒 当日不可卖出", x2 + colW / 2, 118);
+      ctx.fillStyle = c.accent; drawRoundRect(ctx, x2 + 16, 134, colW - 32, 34, 7); ctx.fill();
+      ctx.fillStyle = "#031525"; ctx.font = "bold 11.5px sans-serif"; ctx.fillText("T+1 日：次日可卖", x2 + colW / 2, 155);
+
+      // 栏3: 涨跌停幅度
+      const x3 = 30 + colW * 2;
+      ctx.strokeStyle = c.grid; drawRoundRect(ctx, x3, 18, colW, 184, 10); ctx.stroke();
+      ctx.fillStyle = c.priceLine; ctx.font = "bold 12px sans-serif";
+      ctx.fillText("③ 涨跌停板限制", x3 + colW / 2, 40);
+      const bars = [
+        { lbl: "主板", pct: "10%", h: 38, col: c.accent },
+        { lbl: "创/科", pct: "20%", h: 72, col: c.avgLine },
+        { lbl: "北交", pct: "30%", h: 102, col: c.up }
+      ];
+      bars.forEach((b, i) => {
+        const bx = x3 + 14 + i * ((colW - 28) / 3);
+        const bw = Math.max(18, (colW - 44) / 3);
+        const bh = b.h * ease(p * 1.6);
+        ctx.fillStyle = b.col;
+        ctx.fillRect(bx, 166 - bh, bw, bh);
+        ctx.fillStyle = c.axisText; ctx.font = "10px sans-serif";
+        ctx.fillText(b.lbl, bx + bw / 2, 182);
+        ctx.fillStyle = b.col; ctx.font = "bold 10px monospace";
+        ctx.fillText(b.pct, bx + bw / 2, 160 - bh);
+      });
+    } else if (sceneName === "noiseVsFrame") {
+      const half = width / 2;
+      // 左侧散户噪点
+      ctx.strokeStyle = c.down; ctx.lineWidth = 1.2;
+      drawRoundRect(ctx, 14, 16, half - 22, 188, 10); ctx.stroke();
+      ctx.fillStyle = c.down; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("❌ 盲目盯 1 分钟噪音（追涨杀跌）", 14 + (half - 22) / 2, 36);
+      ctx.beginPath();
+      for (let i = 0; i <= 26; i++) {
+        const x = 24 + (i / 26) * (half - 42);
+        const y = 115 + Math.sin(i * 1.9 + p * 8) * 34 + Math.cos(i * 3.1) * 14;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = c.down; ctx.lineWidth = 2; ctx.stroke();
+
+      // 右侧职业趋势通道
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 1.2;
+      drawRoundRect(ctx, half + 8, 16, half - 22, 188, 10); ctx.stroke();
+      ctx.fillStyle = c.accent; ctx.font = "bold 12px sans-serif";
+      ctx.fillText("✅ 职业五维框架（清晰支撑与风控）", half + 8 + (half - 22) / 2, 36);
+      ctx.fillStyle = "rgba(56,189,248,0.12)";
+      ctx.beginPath();
+      ctx.moveTo(half + 20, 145); ctx.lineTo(width - 24, 65);
+      ctx.lineTo(width - 24, 105); ctx.lineTo(half + 20, 178);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      const prog = Math.max(4, Math.floor(p * 18));
+      for (let i = 0; i <= prog; i++) {
+        const t = i / 18;
+        const x = half + 20 + t * (half - 44);
+        const y = 160 - t * 80 + Math.sin(t * 10) * 9;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = c.up; ctx.lineWidth = 2.6; ctx.stroke();
+      drawPillLabel(half + (half - 6) / 2, 176, "趋势通道内拿得住，跌破底线果断走", c.accent);
+    } else if (sceneName === "aucFake" || sceneName === "aucSnipe") {
+      const padL = 36, padR = 20, padT = 22, plotW = width - padL - padR;
+      const splitX = padL + plotW * 0.48;
+      ctx.fillStyle = "rgba(245,158,11,0.09)"; ctx.fillRect(padL, padT, splitX - padL, 126);
+      ctx.fillStyle = "rgba(56,189,248,0.08)"; ctx.fillRect(splitX, padT, width - padR - splitX, 126);
+      ctx.strokeStyle = c.avgLine; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(splitX, padT); ctx.lineTo(splitX, 198); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = "bold 10.5px sans-serif"; ctx.textAlign = "left";
+      ctx.fillStyle = c.avgLine; ctx.fillText("9:15-9:20 可撤单(演戏)", padL + 6, 36);
+      ctx.fillStyle = c.accent; ctx.fillText("9:20-9:25 不可撤单(真资金)", splitX + 6, 36);
+
+      const pts = sceneName === "aucFake"
+        ? [[0, 118], [0.12, 48], [0.44, 48], [0.49, 132], [0.7, 126], [1, 122]]
+        : [[0, 122], [0.22, 54], [0.46, 56], [0.50, 126], [0.68, 108], [0.86, 92], [0.94, 62], [1, 56]];
+      const reveal = sceneName === "aucFake" ? Math.min(1, 0.15 + p * 0.95) : Math.min(1, 0.48 + p * 0.55);
+      ctx.beginPath();
+      let lastX = padL, lastY = 120;
+      pts.forEach((pt, idx) => {
+        if (pt[0] <= reveal) {
+          const x = padL + pt[0] * plotW, y = pt[1];
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          lastX = x; lastY = y;
+        }
+      });
+      ctx.strokeStyle = c.priceLine; ctx.lineWidth = 2.5; ctx.stroke();
+
+      // 底部匹配柱 + 上方未匹配虚柱
+      for (let i = 0; i < 14; i++) {
+        const ratio = i / 13;
+        if (ratio > reveal) break;
+        const bx = padL + 8 + ratio * (plotW - 18);
+        const bh = sceneName === "aucSnipe" && ratio > 0.5 ? 14 + (ratio - 0.5) * 68 : 16;
+        ctx.fillStyle = ratio > 0.46 && ratio < 0.56 ? c.down : c.up;
+        ctx.fillRect(bx, 198 - bh, 11, bh);
+        if ((sceneName === "aucFake" && ratio < 0.46) || (sceneName === "aucSnipe" && ratio > 0.6)) {
+          ctx.strokeStyle = c.up; ctx.setLineDash([2, 2]);
+          ctx.strokeRect(bx, 198 - bh - 16, 11, 13); ctx.setLineDash([]);
+        }
+      }
+      ctx.fillStyle = c.up; ctx.beginPath(); ctx.arc(lastX, lastY, 4.5, 0, Math.PI * 2); ctx.fill();
+      if (sceneName === "aucFake") {
+        drawPillLabel(splitX + 20, 72, "9:20 一到假涨停撤单跳水!", c.down);
+      } else {
+        drawPillLabel(width - 125, 42, "9:24:50 尾秒抢筹 · 爆量比≥12%", c.up);
+      }
+    } else if (sceneName === "intradayDuel") {
+      const half = width / 2;
+      // 左图：健康回踩黄线买点
+      ctx.strokeStyle = c.upBorder || c.up; drawRoundRect(ctx, 12, 14, half - 18, 192, 10); ctx.stroke();
+      ctx.fillStyle = c.up; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("✅ 回踩均价黄线缩量企稳（强势）", 12 + (half - 18) / 2, 34);
+      const lx = (t) => 22 + t * (half - 38);
+      const lWhite = [[0, 155], [0.22, 100], [0.45, 126], [0.7, 74], [1, 52]];
+      const lYellow = [[0, 156], [0.3, 132], [0.6, 120], [1, 96]];
+      const prog = Math.max(0.25, p);
+      ctx.beginPath(); lYellow.forEach((pt, i) => (i ? ctx.lineTo(lx(pt[0]), pt[1]) : ctx.moveTo(lx(pt[0]), pt[1])));
+      ctx.strokeStyle = c.avgLine; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); lWhite.forEach((pt, i) => { if (pt[0] <= prog + 0.1) i ? ctx.lineTo(lx(pt[0]), pt[1]) : ctx.moveTo(lx(pt[0]), pt[1]); });
+      ctx.strokeStyle = c.priceLine; ctx.lineWidth = 2.4; ctx.stroke();
+      drawPillLabel(lx(0.45), 144, "踩黄线不破 = 买点", c.up);
+
+      // 右图：跌破均价黄线反抽无力
+      ctx.strokeStyle = c.downBorder || c.down; drawRoundRect(ctx, half + 6, 14, half - 18, 192, 10); ctx.stroke();
+      ctx.fillStyle = c.down; ctx.font = "bold 11.5px sans-serif";
+      ctx.fillText("❌ 跌破黄线反抽不过（逃生预警）", half + 6 + (half - 18) / 2, 34);
+      const rx = (t) => half + 16 + t * (half - 38);
+      const rWhite = [[0, 110], [0.22, 62], [0.5, 132], [0.7, 114], [1, 174]];
+      const rYellow = [[0, 112], [0.3, 98], [0.65, 108], [1, 130]];
+      ctx.beginPath(); rYellow.forEach((pt, i) => (i ? ctx.lineTo(rx(pt[0]), pt[1]) : ctx.moveTo(rx(pt[0]), pt[1])));
+      ctx.strokeStyle = c.avgLine; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); rWhite.forEach((pt, i) => { if (pt[0] <= prog + 0.1) i ? ctx.lineTo(rx(pt[0]), pt[1]) : ctx.moveTo(rx(pt[0]), pt[1]); });
+      ctx.strokeStyle = c.priceLine; ctx.lineWidth = 2.4; ctx.stroke();
+      drawPillLabel(rx(0.68), 144, "反抽不过黄线 = 离场", c.down);
+    } else if (sceneName === "tickCompare") {
+      const half = width / 2;
+      // 左：980手 / 3笔 机构扫货
+      ctx.strokeStyle = c.up; drawRoundRect(ctx, 14, 16, half - 22, 188, 10); ctx.stroke();
+      ctx.fillStyle = c.up; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("★ 980手 / 仅 3 笔（均笔 327手）", 14 + (half - 22) / 2, 38);
+      const barW = (half - 64) * ease(p * 1.4);
+      [62, 98, 134].forEach((y, i) => {
+        ctx.fillStyle = c.up;
+        drawRoundRect(ctx, 28, y, Math.max(20, barW * (1 - i * 0.12)), 24, 5); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "bold 10.5px monospace"; ctx.textAlign = "left";
+        ctx.fillText(`主买大单 #${i + 1} · 320+手 B★`, 36, y + 16);
+      });
+      drawPillLabel(14 + (half - 22) / 2, 174, "机构/大游资真扫货穿档", c.up);
+
+      // 右：980手 / 92笔 散户拥挤
+      ctx.strokeStyle = c.avgLine; drawRoundRect(ctx, half + 8, 16, half - 22, 188, 10); ctx.stroke();
+      ctx.fillStyle = c.avgLine; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("⚠️ 980手 / 92 笔（均笔仅 11手）", half + 8 + (half - 22) / 2, 38);
+      const dotsCount = Math.floor(24 + p * 36);
+      for (let i = 0; i < dotsCount; i++) {
+        const col = i % 10, row = Math.floor(i / 10);
+        const dx = half + 24 + col * ((half - 54) / 10);
+        const dy = 58 + row * 17;
+        ctx.fillStyle = i % 3 === 0 ? c.down : c.avgLine;
+        ctx.fillRect(dx, dy, 10, 10);
+      }
+      drawPillLabel(half + 8 + (half - 22) / 2, 174, "散户碎单拥挤 / 量化拆单", c.avgLine);
+    } else if (sceneName === "volEstBar") {
+      ctx.fillStyle = c.priceLine; ctx.font = "bold 12.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("早盘 9:45 成交额预估全天公式：首 15 分钟 × 8.5", width / 2, 26);
+      const baseY = 184;
+      // 柱1 昨日20亿
+      ctx.fillStyle = c.axisText; ctx.fillRect(width * 0.16, baseY - 82, 56, 82);
+      ctx.fillStyle = c.priceLine; ctx.font = "bold 11px monospace"; ctx.fillText("昨日全天", width * 0.16 + 28, 202);
+      ctx.fillText("20.0亿", width * 0.16 + 28, baseY - 88);
+      // 柱2 首15分钟 4亿
+      ctx.fillStyle = c.accent; ctx.fillRect(width * 0.44, baseY - 28, 56, 28);
+      ctx.fillStyle = c.accent; ctx.fillText("9:45已成交", width * 0.44 + 28, 202);
+      ctx.fillText("4.0亿", width * 0.44 + 28, baseY - 34);
+      // 柱3 动态推算 34亿
+      const growH = 28 + 110 * ease(p * 1.4);
+      ctx.fillStyle = c.up; ctx.fillRect(width * 0.72, baseY - growH, 56, growH);
+      ctx.fillStyle = c.up; ctx.fillText("预估全天", width * 0.72 + 28, 202);
+      ctx.fillText("≈34.0亿 (1.7x)", width * 0.72 + 28, baseY - growH - 8);
+      drawPillLabel(width * 0.59, 64, "× 8.5 倍率 → 温和增量放量", c.up);
+    } else if (sceneName === "caseEastMoney") {
+      // 东方财富 900.38亿天量长上影动态复盘
+      const padL = 36, padR = 20, w = width - padL - padR;
+      ctx.fillStyle = c.avgLine; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("东方财富(300059) · 2024.10.09 破17年纪录 900.38亿元", padL, 20);
+      const pts = [[0, 92], [0.16, 42], [0.32, 68], [0.5, 96], [0.68, 86], [0.85, 112], [1, 118]];
+      const avg = [[0, 92], [0.2, 68], [0.5, 78], [0.8, 92], [1, 102]];
+      const prog = Math.max(0.2, p);
+      ctx.beginPath(); avg.forEach((pt, i) => (i ? ctx.lineTo(padL + pt[0] * w, pt[1]) : ctx.moveTo(padL + pt[0] * w, pt[1])));
+      ctx.strokeStyle = c.avgLine; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); pts.forEach((pt, i) => { if (pt[0] <= prog + 0.12) i ? ctx.lineTo(padL + pt[0] * w, pt[1]) : ctx.moveTo(padL + pt[0] * w, pt[1]); });
+      ctx.strokeStyle = c.priceLine; ctx.lineWidth = 2.5; ctx.stroke();
+      // 底部 900亿柱冲破 699.9亿中国石油纪录线
+      ctx.strokeStyle = c.up; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(padL, 166); ctx.lineTo(width - padR, 166); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = c.up; ctx.font = "10px monospace"; ctx.fillText("原纪录 699.9亿(2007中石油)", padL + 4, 162);
+      const vH = 66 * ease(p * 1.5);
+      ctx.fillStyle = c.up; ctx.fillRect(width - padR - 68, 206 - vH, 48, vH);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+      ctx.fillText("900.4亿", width - padR - 44, 202 - Math.min(vH - 12, 16));
+      drawPillLabel(padL + w * 0.22, 30, "冲+19%封板失败", c.avgLine);
+      drawPillLabel(padL + w * 0.56, 102, "破黄线收+2.22%(逃生!)", c.down);
+    } else if (sceneName === "caseHuaqiang") {
+      // 深圳华强 17天16板阶梯跃升 + 9.9跌停拐点
+      const padL = 28, w = width - 56;
+      ctx.fillStyle = c.up; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("深圳华强(000062) · 2024.08.15–09.09 · 17天16板(+377%)", padL, 20);
+      const bars = [18, 26, 35, 46, 52, 68, 84, 104, 128, 152, 134];
+      const showN = Math.max(3, Math.ceil(p * bars.length));
+      bars.slice(0, showN).forEach((bh, i) => {
+        const bx = padL + i * (w / bars.length);
+        const bw = Math.max(12, w / bars.length - 8);
+        const isLast = i === bars.length - 1;
+        ctx.fillStyle = isLast ? c.down : (i === 4 ? c.avgLine : c.up);
+        ctx.fillRect(bx, 198 - bh, bw, bh);
+      });
+      drawPillLabel(padL + w * 0.42, 112, "分歧→次日9:20弱转强", c.avgLine);
+      if (showN >= bars.length) {
+        drawPillLabel(width - 110, 44, "9.06见顶41.55→9.09跌停!", c.down);
+      }
+    } else if (sceneName === "caseInnolight") {
+      // 中际旭创 32元起步沿MA10阶梯主升
+      const padL = 28, w = width - 56;
+      ctx.fillStyle = c.accent; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("中际旭创(300308) · 2023.03–06 · 800G机构趋势中军", padL, 20);
+      const pts = [[0, 178], [0.18, 138], [0.3, 152], [0.52, 102], [0.64, 118], [0.85, 64], [1, 44]];
+      const ma = [[0, 184], [0.3, 156], [0.64, 122], [1, 74]];
+      ctx.beginPath(); ma.forEach((pt, i) => (i ? ctx.lineTo(padL + pt[0] * w, pt[1]) : ctx.moveTo(padL + pt[0] * w, pt[1])));
+      ctx.strokeStyle = c.avgLine; ctx.lineWidth = 2.2; ctx.setLineDash([5, 3]); ctx.stroke(); ctx.setLineDash([]);
+      const prog = Math.max(0.25, p);
+      ctx.beginPath(); pts.forEach((pt, i) => { if (pt[0] <= prog + 0.12) i ? ctx.lineTo(padL + pt[0] * w, pt[1]) : ctx.moveTo(padL + pt[0] * w, pt[1]); });
+      ctx.strokeStyle = c.up; ctx.lineWidth = 2.8; ctx.stroke();
+      drawPillLabel(padL + w * 0.30, 162, "① 缩量踩MA10", c.accent);
+      drawPillLabel(padL + w * 0.64, 128, "② 缩量再踩MA10", c.accent);
+      drawPillLabel(padL + w * 0.82, 34, "32元起步多倍趋势主升", c.up);
+    } else if (sceneName === "caseDazhong") {
+      // 大众交通 33.22% 死亡换手
+      const padL = 28, w = width - 56;
+      ctx.fillStyle = c.down; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("大众交通(600611) · 2024.07.31 换手33.22% · 高位筑顶派发", padL, 20);
+      const pts = [[0, 150], [0.25, 110], [0.5, 48], [0.65, 66], [0.82, 92], [1, 124]];
+      const prog = Math.max(0.25, p);
+      ctx.beginPath(); pts.forEach((pt, i) => { if (pt[0] <= prog + 0.12) i ? ctx.lineTo(padL + pt[0] * w, pt[1]) : ctx.moveTo(padL + pt[0] * w, pt[1]); });
+      ctx.strokeStyle = c.priceLine; ctx.lineWidth = 2.5; ctx.stroke();
+      // 换手柱（30%红线）
+      ctx.strokeStyle = c.up; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(padL, 164); ctx.lineTo(width - 28, 164); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = c.up; ctx.font = "10px monospace"; ctx.fillText("30% 死亡换手红线", padL + 4, 160);
+      [14, 24, 36, 56, 46, 40].forEach((vh, i) => {
+        const bx = padL + (i / 5.4) * (w - 30);
+        const hDraw = vh * ease(p * 1.4);
+        ctx.fillStyle = vh >= 48 ? c.down : c.avgLine;
+        ctx.fillRect(bx, 206 - hDraw, 22, hDraw);
+      });
+      drawPillLabel(padL + w * 0.56, 36, "摸高10.20元 · 换手33.22%筑顶!", c.down);
+    } else if (sceneName === "sopMorning") {
+      const steps = [
+        { t: "08:45", txt: "梳理隔夜催化与外盘", col: c.accent },
+        { t: "09:15", txt: "观察异动不轻信虚挂", col: c.avgLine },
+        { t: "09:20", txt: "剔除撤单，留真抢筹", col: c.up },
+        { t: "09:25", txt: "锁定主线高开核心池", col: c.up }
+      ];
+      const cur = Math.floor(p * 4) % 4;
+      steps.forEach((st, i) => {
+        const by = 18 + i * 48;
+        ctx.fillStyle = i === cur ? (c.isLight ? "rgba(2,132,199,0.12)" : "rgba(56,189,248,0.16)") : (c.isLight ? "#f8fafc" : "#131e33");
+        ctx.strokeStyle = i <= cur ? st.col : c.grid;
+        ctx.lineWidth = i === cur ? 2.2 : 1.1;
+        drawRoundRect(ctx, 24, by, width - 48, 38, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = st.col; ctx.font = "bold 12px monospace"; ctx.textAlign = "left";
+        ctx.fillText(st.t, 40, by + 23);
+        ctx.fillStyle = c.priceLine; ctx.font = i === cur ? "bold 12.5px sans-serif" : "12px sans-serif";
+        ctx.fillText(st.txt, 102, by + 23);
+        ctx.fillStyle = i <= cur ? st.col : c.axisText; ctx.textAlign = "right";
+        ctx.fillText(i <= cur ? "✓ 已执行" : "待进入", width - 38, by + 23);
+      });
+    } else if (sceneName === "sopGolden") {
+      ctx.fillStyle = c.priceLine; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("全天 4 小时交易窗口：只抓关键节点，屏蔽垃圾时间", width / 2, 26);
+      const trackY = 92, x0 = 36, x1 = width - 36;
+      ctx.strokeStyle = c.grid; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(x0, trackY); ctx.lineTo(x1, trackY); ctx.stroke();
+      const px = x0 + (x1 - x0) * p;
+      ctx.strokeStyle = c.accent; ctx.beginPath(); ctx.moveTo(x0, trackY); ctx.lineTo(px, trackY); ctx.stroke();
+      ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(px, trackY, 8, 0, Math.PI * 2); ctx.fill();
+      [
+        { r: 0.0, t: "9:20竞价", d: "辨真伪" },
+        { r: 0.28, t: "9:30-10:00", d: "测全天量能" },
+        { r: 0.62, t: "11:30午盘", d: "查炸板/黄白线" },
+        { r: 1.0, t: "14:30尾盘", d: "定先手/复盘" }
+      ].forEach((nd) => {
+        const nx = x0 + (x1 - x0) * nd.r;
+        ctx.fillStyle = p >= nd.r ? c.up : c.axisText;
+        ctx.beginPath(); ctx.arc(nx, trackY, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.priceLine; ctx.font = "bold 10.5px monospace"; ctx.textAlign = "center";
+        ctx.fillText(nd.t, nx, trackY - 16);
+        ctx.fillStyle = c.axisText; ctx.font = "10px sans-serif";
+        ctx.fillText(nd.d, nx, trackY + 24);
+      });
+      drawPillLabel(width / 2, 162, "核心观察：炸板率 < 25% 且黄线不跳水才积极做多", c.accent);
+    } else if (sceneName === "sopTail") {
+      const half = width / 2;
+      ctx.strokeStyle = c.up; drawRoundRect(ctx, 12, 16, half - 18, 188, 10); ctx.stroke();
+      ctx.fillStyle = c.up; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("✅ 14:30 温和放量 + 板块共振", 12 + (half - 18) / 2, 36);
+      const lx = (t) => 22 + t * (half - 38);
+      ctx.beginPath();
+      [[0, 130], [0.3, 124], [0.6, 114], [0.8, 92], [1, 68]].forEach((pt, i) => (i ? ctx.lineTo(lx(pt[0]), pt[1]) : ctx.moveTo(lx(pt[0]), pt[1])));
+      ctx.strokeStyle = c.up; ctx.lineWidth = 2.5; ctx.stroke();
+      drawPillLabel(12 + (half - 18) / 2, 164, "全天承接稳 · 可作次日先手", c.up);
+
+      ctx.strokeStyle = c.down; drawRoundRect(ctx, half + 6, 16, half - 18, 188, 10); ctx.stroke();
+      ctx.fillStyle = c.down; ctx.font = "bold 11.5px sans-serif";
+      ctx.fillText("❌ 14:48 全天水下孤立直拉", half + 6 + (half - 18) / 2, 36);
+      const rx = (t) => half + 16 + t * (half - 38);
+      const tailJump = 148 - 88 * ease(Math.max(0, (p - 0.35) * 1.8));
+      ctx.beginPath();
+      [[0, 146], [0.4, 152], [0.82, 148], [0.92, tailJump], [1, tailJump - 8]].forEach((pt, i) => (i ? ctx.lineTo(rx(pt[0]), pt[1]) : ctx.moveTo(rx(pt[0]), pt[1])));
+      ctx.strokeStyle = c.avgLine; ctx.lineWidth = 2.5; ctx.stroke();
+      drawPillLabel(half + 6 + (half - 18) / 2, 164, "偷袭做图 · 次日极易低开闷杀", c.down);
+    } else if (sceneName === "sopRisk") {
+      ctx.fillStyle = c.priceLine; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("职业风控第一课：情绪仓位矩阵 & 单笔止损 ≤ 1.5%", width / 2, 24);
+      const cols = [
+        { lbl: "冰点 <30°", pos: "0~1成", h: 24, col: c.down },
+        { lbl: "震荡 35-65°", pos: "3成仓", h: 68, col: c.accent },
+        { lbl: "主升 >65°", pos: "5~7成", h: 118, col: c.up }
+      ];
+      cols.forEach((b, i) => {
+        const bx = width * 0.14 + i * (width * 0.28);
+        const bh = b.h * ease(p * 1.5);
+        ctx.fillStyle = b.col;
+        drawRoundRect(ctx, bx, 174 - bh, 64, bh, 6); ctx.fill();
+        ctx.fillStyle = b.col; ctx.font = "bold 11.5px monospace"; ctx.textAlign = "center";
+        ctx.fillText(b.pos, bx + 32, 166 - bh);
+        ctx.fillStyle = c.axisText; ctx.font = "11px sans-serif";
+        ctx.fillText(b.lbl, bx + 32, 194);
+      });
+      drawPillLabel(width * 0.5, 44, "🛡️ 铁律：买前先设止损 · 本站仅作金融科普教学", c.avgLine);
+    }
+  }
+
+  function renderGuideStageUI(guide, chapterIdx) {
+    const id = guide.dataset.audioId;
+    const chapters = audioStoryboards[id];
+    if (!chapters || !chapters.length) return;
+    const safeIdx = Math.min(chapters.length - 1, Math.max(0, chapterIdx));
+    stageSelectedChapter[id] = safeIdx;
+    const ch = chapters[safeIdx];
+
+    const stage = guide.querySelector(".audio-stage");
+    if (!stage) return;
+    const titleEl = stage.querySelector(".audio-stage-scene-title");
+    const capEl = stage.querySelector(".audio-stage-caption");
+    if (titleEl) titleEl.textContent = `🎬 分镜 ${safeIdx + 1} / ${chapters.length} · ${ch.title}`;
+    if (capEl) capEl.textContent = ch.caption;
+
+    stage.querySelectorAll(".audio-chapter-btn").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.chIdx) === safeIdx);
+    });
+
+    const canvas = stage.querySelector(".audio-stage-canvas");
+    if (canvas && stage.classList.contains("open")) {
+      drawAudioStoryboardScene(canvas, ch.scene, stageAnimPhase);
+    }
+  }
+
+  function syncAudioStageByRatio(guide, ratio) {
+    const id = guide.dataset.audioId;
+    const chapters = audioStoryboards[id];
+    if (!chapters) return;
+    let targetIdx = 0;
+    for (let i = 0; i < chapters.length; i++) {
+      if (ratio >= chapters[i].startRatio) targetIdx = i;
+    }
+    if (stageSelectedChapter[id] !== targetIdx) {
+      renderGuideStageUI(guide, targetIdx);
+    }
+  }
+
+  function setStageOpen(guide, isOpen) {
+    const stage = guide.querySelector(".audio-stage");
+    const btn = guide.querySelector(".audio-stage-toggle");
+    if (!stage || !btn) return;
+    stage.classList.toggle("open", isOpen);
+    btn.classList.toggle("active", isOpen);
+    btn.textContent = isOpen ? "🎬 收起同步图解" : "🎬 同步互动图解";
+    if (isOpen) {
+      renderGuideStageUI(guide, stageSelectedChapter[guide.dataset.audioId] || 0);
+      startStageAnimLoop();
+    }
+  }
+
+  let lastStageDrawTs = 0;
+  function startStageAnimLoop() {
+    if (timers.stageRaf) return;
+    function tick(ts) {
+      const openStages = Array.from(document.querySelectorAll(".audio-stage.open"));
+      if (openStages.length === 0) {
+        timers.stageRaf = null;
+        return;
+      }
+      if (ts - lastStageDrawTs >= 42) { // ~24fps 丝滑低功耗
+        lastStageDrawTs = ts;
+        stageAnimPhase = (stageAnimPhase + 0.012) % 1;
+        openStages.forEach((stage) => {
+          const id = stage.dataset.stageFor;
+          const chapters = audioStoryboards[id];
+          if (!chapters) return;
+          const ch = chapters[stageSelectedChapter[id] || 0];
+          const canvas = stage.querySelector(".audio-stage-canvas");
+          if (canvas && ch) {
+            drawAudioStoryboardScene(canvas, ch.scene, stageAnimPhase);
+          }
+        });
+      }
+      timers.stageRaf = requestAnimationFrame(tick);
+    }
+    timers.stageRaf = requestAnimationFrame(tick);
+  }
 
   function formatSec(sec) {
     if (!Number.isFinite(sec) || sec < 0) return "00:00";
@@ -298,9 +950,10 @@
 
     timers.audioTick = setInterval(() => {
       audioElapsed += 0.25 * appState.voiceRate;
-      const pct = Math.min(100, (audioElapsed / audioDuration) * 100);
-      fill.style.width = pct.toFixed(1) + "%";
+      const ratio = Math.min(1, audioElapsed / audioDuration);
+      fill.style.width = (ratio * 100).toFixed(1) + "%";
       timeEl.textContent = `${formatSec(audioElapsed)} / ${formatSec(audioDuration)}`;
+      syncAudioStageByRatio(guide, ratio);
       if (audioElapsed >= audioDuration) {
         stopAllAudioGuides(false);
       }
@@ -314,8 +967,16 @@
     const timeEl = guide.querySelector(".audio-time");
 
     stopAllAudioGuides(false);
+    // 自动展开正在播放的同步互动图解舞台
+    setStageOpen(guide, true);
     activeAudioGuide = guide;
     playBtn.textContent = "⏸";
+
+    if (typeof seekRatio === "number") {
+      syncAudioStageByRatio(guide, seekRatio);
+    } else {
+      syncAudioStageByRatio(guide, 0);
+    }
 
     const src = `audio/${id}_${appState.voice}.mp3`;
     const audio = new Audio(src);
@@ -343,9 +1004,10 @@
     audio.addEventListener("timeupdate", () => {
       if (activeHtmlAudio !== audio) return;
       const dur = Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : totalSec;
-      const pct = Math.min(100, (audio.currentTime / dur) * 100);
-      fill.style.width = pct.toFixed(1) + "%";
+      const ratio = Math.min(1, audio.currentTime / dur);
+      fill.style.width = (ratio * 100).toFixed(1) + "%";
       timeEl.textContent = `${formatSec(audio.currentTime)} / ${formatSec(dur)}`;
+      syncAudioStageByRatio(guide, ratio);
     });
 
     audio.addEventListener("ended", () => {
@@ -365,18 +1027,62 @@
   }
 
   function initAudioGuides() {
-    const durations = { intro: 45, principle: 50, compare: 48, sop: 46 };
+    const durations = { intro: 30, principle: 41, compare: 37, sop: 35 };
     syncVoiceControlsUI();
 
     document.querySelectorAll(".audio-guide").forEach((guide) => {
       const id = guide.dataset.audioId;
       const playBtn = guide.querySelector(".audio-play-btn");
       const bar = guide.querySelector(".audio-bar");
-      const fill = guide.querySelector(".audio-bar-fill");
       const timeEl = guide.querySelector(".audio-time");
       const toggleBtn = guide.querySelector(".audio-script-toggle");
+      const stageToggleBtn = guide.querySelector(".audio-stage-toggle");
       const transcriptEl = guide.querySelector(".audio-transcript");
-      const totalSec = durations[id] || 45;
+      const chaptersBox = guide.querySelector(".audio-stage-chapters");
+      const totalSec = durations[id] || 35;
+
+      // 渲染该语音条的分镜导航卡片（点击可直接切图并跳播对应时段！）
+      const chapters = audioStoryboards[id] || [];
+      if (chaptersBox && chapters.length) {
+        chaptersBox.innerHTML = chapters.map((ch, idx) => `
+          <button class="audio-chapter-btn ${idx === 0 ? "active" : ""}" type="button" data-ch-idx="${idx}">
+            <span class="audio-ch-time">${ch.timeLbl}</span>
+            <span class="audio-ch-body">
+              <strong>${ch.title}</strong>
+              <span>${ch.sub}</span>
+            </span>
+          </button>`).join("") +
+          `<div class="audio-stage-hint"><span>💡 点击任意分镜立即切换图解并跳播</span><span>音画实时联动</span></div>`;
+
+        chaptersBox.querySelectorAll(".audio-chapter-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.chIdx);
+            const ch = chapters[idx];
+            if (!ch) return;
+            stageAnimPhase = 0.02; // 从该分镜开头播放微动画
+            renderGuideStageUI(guide, idx);
+            if (activeAudioGuide === guide && activeHtmlAudio && Number.isFinite(activeHtmlAudio.duration) && activeHtmlAudio.duration > 1) {
+              activeHtmlAudio.currentTime = activeHtmlAudio.duration * ch.startRatio;
+              if (activeHtmlAudio.paused) {
+                activeHtmlAudio.play().catch(() => {});
+                if (playBtn) playBtn.textContent = "⏸";
+              }
+            } else {
+              playGuide(guide, totalSec, ch.startRatio);
+            }
+          });
+        });
+
+        renderGuideStageUI(guide, 0);
+      }
+
+      if (stageToggleBtn) {
+        stageToggleBtn.addEventListener("click", () => {
+          const stage = guide.querySelector(".audio-stage");
+          const nextOpen = stage ? !stage.classList.contains("open") : true;
+          setStageOpen(guide, nextOpen);
+        });
+      }
 
       if (toggleBtn && transcriptEl) {
         toggleBtn.addEventListener("click", () => {
@@ -395,7 +1101,7 @@
           syncVoiceControlsUI();
           if (activeAudioGuide) {
             const targetGuide = activeAudioGuide;
-            const targetDur = durations[targetGuide.dataset.audioId] || 45;
+            const targetDur = durations[targetGuide.dataset.audioId] || 35;
             const curRatio = activeHtmlAudio && activeHtmlAudio.duration > 1
               ? activeHtmlAudio.currentTime / activeHtmlAudio.duration
               : 0;
@@ -418,11 +1124,12 @@
         });
       }
 
-      // 点击进度条跳转
+      // 点击进度条跳转并同步切换分镜
       if (bar) {
         bar.addEventListener("click", (e) => {
           const rect = bar.getBoundingClientRect();
           const ratio = Math.min(0.98, Math.max(0, (e.clientX - rect.left) / rect.width));
+          syncAudioStageByRatio(guide, ratio);
           if (activeAudioGuide === guide && activeHtmlAudio && Number.isFinite(activeHtmlAudio.duration) && activeHtmlAudio.duration > 1) {
             activeHtmlAudio.currentTime = activeHtmlAudio.duration * ratio;
           } else {
@@ -442,6 +1149,7 @@
             } else {
               activeHtmlAudio.play().catch(() => {});
               playBtn.textContent = "⏸";
+              setStageOpen(guide, true);
               return;
             }
           }
@@ -454,6 +1162,9 @@
         });
       }
     });
+
+    // 默认启动第一段已展开舞台的微动画循环
+    startStageAnimLoop();
   }
 
   /* =====================================================================
@@ -3074,6 +3785,15 @@
   function redrawAllCanvases() {
     drawIntradayCanvas();
     drawVpCanvas();
+    document.querySelectorAll(".audio-stage.open").forEach((stage) => {
+      const id = stage.dataset.stageFor;
+      const chapters = audioStoryboards[id];
+      const canvas = stage.querySelector(".audio-stage-canvas");
+      if (chapters && canvas) {
+        const ch = chapters[stageSelectedChapter[id] || 0];
+        if (ch) drawAudioStoryboardScene(canvas, ch.scene, stageAnimPhase);
+      }
+    });
     if (document.getElementById("mtfModePanel") && document.getElementById("mtfModePanel").style.display !== "none") {
       drawMtfPanels();
     }
