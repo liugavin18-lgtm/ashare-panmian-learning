@@ -231,6 +231,9 @@
      ===================================================================== */
   let activeAudioGuide = null;
   let activeHtmlAudio = null;
+  let audioSessionId = 0; // 递增会话令牌，彻底杜绝旧音频回调误触发叠音
+  const sharedAudio = new Audio(); // 全局唯一音频单例，从根源杜绝双音重叠
+  sharedAudio.preload = "auto";
   let audioElapsed = 0;
   let audioDuration = 45;
   const VOICE_RATES = [1.0, 1.25, 1.5, 0.85];
@@ -904,17 +907,19 @@
   }
 
   function stopAllAudioGuides(resetBar) {
+    audioSessionId++; // 立即作废一切历史异步回调与 Promise
     if (timers.audioTick) {
       clearInterval(timers.audioTick);
       timers.audioTick = null;
     }
-    if (activeHtmlAudio) {
-      try {
-        activeHtmlAudio.pause();
-        activeHtmlAudio.src = "";
-      } catch (_) {}
-      activeHtmlAudio = null;
-    }
+    try {
+      sharedAudio.onloadedmetadata = null;
+      sharedAudio.ontimeupdate = null;
+      sharedAudio.onended = null;
+      sharedAudio.onerror = null;
+      sharedAudio.pause();
+    } catch (_) {}
+    activeHtmlAudio = null;
     if ("speechSynthesis" in window) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
@@ -929,7 +934,11 @@
     }
   }
 
-  function startSpeechFallback(guide, totalSec) {
+  function startSpeechFallback(guide, totalSec, sessionId) {
+    if (sessionId !== audioSessionId || activeAudioGuide !== guide) return;
+    try { sharedAudio.pause(); } catch (_) {}
+    activeHtmlAudio = null;
+
     const fill = guide.querySelector(".audio-bar-fill");
     const timeEl = guide.querySelector(".audio-time");
     const transcriptEl = guide.querySelector(".audio-transcript");
@@ -940,6 +949,7 @@
 
     if ("speechSynthesis" in window && plainText) {
       try {
+        window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(plainText);
         utter.lang = "zh-CN";
         utter.rate = appState.voiceRate;
@@ -947,7 +957,7 @@
         const zhVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes("zh"));
         if (zhVoice) utter.voice = zhVoice;
         utter.onend = () => {
-          if (activeAudioGuide === guide) {
+          if (sessionId === audioSessionId && activeAudioGuide === guide) {
             fill.style.width = "100%";
             timeEl.textContent = `${formatSec(totalSec)} / ${formatSec(totalSec)}`;
             stopAllAudioGuides(false);
@@ -962,6 +972,11 @@
     }
 
     timers.audioTick = setInterval(() => {
+      if (sessionId !== audioSessionId) {
+        clearInterval(timers.audioTick);
+        timers.audioTick = null;
+        return;
+      }
       audioElapsed += 0.25 * appState.voiceRate;
       const ratio = Math.min(1, audioElapsed / audioDuration);
       fill.style.width = (ratio * 100).toFixed(1) + "%";
@@ -980,6 +995,8 @@
     const timeEl = guide.querySelector(".audio-time");
 
     stopAllAudioGuides(false);
+    const mySession = audioSessionId;
+
     // 自动展开正在播放的同步互动图解舞台
     setStageOpen(guide, true);
     activeAudioGuide = guide;
@@ -992,50 +1009,54 @@
     }
 
     const src = `audio/${id}_${appState.voice}.mp3`;
-    const audio = new Audio(src);
-    audio.preload = "auto";
-    audio.playbackRate = appState.voiceRate;
+    const audio = sharedAudio;
     activeHtmlAudio = audio;
 
     let fellBack = false;
-    const triggerFallback = () => {
-      if (fellBack || activeAudioGuide !== guide) return;
+    const triggerFallback = (err) => {
+      // 被新的切换/暂停正常打断(AbortError)或会话已过期，绝不拉起系统语音兜底
+      if (fellBack || mySession !== audioSessionId || activeHtmlAudio !== audio) return;
+      if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
       fellBack = true;
-      activeHtmlAudio = null;
-      startSpeechFallback(guide, totalSec);
+      startSpeechFallback(guide, totalSec, mySession);
     };
 
-    audio.addEventListener("loadedmetadata", () => {
-      if (activeHtmlAudio !== audio) return;
+    audio.onloadedmetadata = () => {
+      if (mySession !== audioSessionId || activeHtmlAudio !== audio) return;
       const dur = Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : totalSec;
       if (typeof seekRatio === "number" && seekRatio > 0 && seekRatio < 1) {
         audio.currentTime = dur * seekRatio;
+      } else {
+        audio.currentTime = 0;
       }
+      audio.playbackRate = appState.voiceRate;
       timeEl.textContent = `${formatSec(audio.currentTime)} / ${formatSec(dur)}`;
-    });
+    };
 
-    audio.addEventListener("timeupdate", () => {
-      if (activeHtmlAudio !== audio) return;
+    audio.ontimeupdate = () => {
+      if (mySession !== audioSessionId || activeHtmlAudio !== audio) return;
       const dur = Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : totalSec;
       const ratio = Math.min(1, audio.currentTime / dur);
       fill.style.width = (ratio * 100).toFixed(1) + "%";
       timeEl.textContent = `${formatSec(audio.currentTime)} / ${formatSec(dur)}`;
       syncAudioStageByRatio(guide, ratio);
-    });
+    };
 
-    audio.addEventListener("ended", () => {
-      if (activeHtmlAudio !== audio) return;
+    audio.onended = () => {
+      if (mySession !== audioSessionId || activeHtmlAudio !== audio) return;
       const dur = Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : totalSec;
       fill.style.width = "100%";
       timeEl.textContent = `${formatSec(dur)} / ${formatSec(dur)}`;
       stopAllAudioGuides(false);
-    });
+    };
 
-    audio.addEventListener("error", triggerFallback);
+    audio.onerror = () => triggerFallback(null);
 
+    audio.src = src;
+    audio.playbackRate = appState.voiceRate;
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(triggerFallback);
+      playPromise.catch((err) => triggerFallback(err));
     }
   }
 
