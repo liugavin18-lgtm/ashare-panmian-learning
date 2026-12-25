@@ -144,9 +144,9 @@
   }
 
   function updateProgressUI() {
-    // 6段浏览(40%) + 6章重点掌握(25%) + 4项互动(20%) + 测验完成(15%)
-    const stageScore = Math.min(6, appState.visitedStages.length) / 6 * 40;
-    const masterScore = Math.min(6, appState.masteredStages.length) / 6 * 25;
+    // 7章浏览(40%) + 7章重点掌握(25%) + 4项互动(20%) + 测验完成(15%)
+    const stageScore = Math.min(7, appState.visitedStages.length) / 7 * 40;
+    const masterScore = Math.min(7, appState.masteredStages.length) / 7 * 25;
     const labScore = Math.min(4, appState.completedLabs.length) / 4 * 20;
     const quizScore = appState.bestQuizScore !== null ? 15 : 0;
     const pct = Math.round(stageScore + masterScore + labScore + quizScore);
@@ -157,7 +157,7 @@
     if (fillEl) fillEl.style.width = pct + "%";
 
     const mCountEl = document.getElementById("masteryCountDisplay");
-    if (mCountEl) mCountEl.textContent = `${appState.masteredStages.length} / 6 章`;
+    if (mCountEl) mCountEl.textContent = `${appState.masteredStages.length} / 7 章`;
 
     document.querySelectorAll("#navLinks a").forEach((a) => {
       const s = Number(a.dataset.stage);
@@ -349,11 +349,37 @@
         sub: "单笔止损 ≤1.5% · 情绪仓位矩阵 · 审慎决策",
         caption: "严控仓位与止损永远是第一课：弱市降仓保本金，本站仅作金融科普教学，不构成投资建议。"
       }
+    ],
+    bond: [
+      {
+        startRatio: 0.00, timeLbl: "00:00", scene: "bondTypes",
+        title: "中国国债全景品种地图",
+        sub: "储蓄国债 · 记账式/ETF(T+0) · 1000元逆回购",
+        caption: "中国国债涵盖银行保本的储蓄国债、证券账户 T+0 买卖的记账式国债/ETF，以及 1000 元起投的国债逆回购。"
+      },
+      {
+        startRatio: 0.27, timeLbl: "00:16", scene: "bondSeesaw",
+        title: "利率-价格跷跷板与久期放大",
+        sub: "利率↓ 债价↑ · 30年长债 10bp 波动近 2%",
+        caption: "国债价格与市场利率成反比：久期越长波动越剧烈，30 年期超长期国债利率每变动 10bp，价格反向波动近 2%！"
+      },
+      {
+        startRatio: 0.54, timeLbl: "00:32", scene: "bondRepo",
+        title: "国债逆回购：周四 1 天赚 3 天",
+        sub: "14:30-14:55 卖出 204001/131810 · 次日可用买股",
+        caption: "闲置资金每周四 14:30-15:00 卖出 1 天期逆回购，一次赚取周五+周末 3 天利息，次日 9:30 自动回账买股。"
+      },
+      {
+        startRatio: 0.77, timeLbl: "00:46", scene: "bondCase",
+        title: "24特国01 临停避坑 & 股债配置",
+        sub: "2024.5.22 暴涨25%两次临停跳水 · 只看真实YTM",
+        caption: "2024年5月22日 24特国01 首日暴涨 25% 触发两次临停后迅速回落；专业选手只看真实到期收益率与股债跷跷板节奏。"
+      }
     ]
   };
 
   // 记录每条语音当前选中的分镜索引
-  const stageSelectedChapter = { intro: 0, principle: 0, compare: 0, sop: 0 };
+  const stageSelectedChapter = { intro: 0, principle: 0, compare: 0, sop: 0, bond: 0 };
   let stageAnimPhase = 0;
 
   function drawAudioStoryboardScene(canvas, sceneName, phase) {
@@ -807,6 +833,90 @@
         ctx.fillText(b.lbl, bx + 32, 194);
       });
       drawPillLabel(width * 0.5, 44, "🛡️ 铁律：买前先设止损 · 本站仅作金融科普教学", c.avgLine);
+    } else if (sceneName === "bondTypes") {
+      const items = [
+        { t: "储蓄国债", s: "银行买 · 100元起 · 保本免税", col: c.down },
+        { t: "记账式/国债ETF", s: "证券账户 T+0 · 吃息+利率波段", col: c.accent },
+        { t: "国债逆回购", s: "204001/131810 · 1000元起卖出", col: c.up },
+        { t: "国债期货 T/TL", s: "机构对冲 · 盯盘看股债跷跷板", col: c.avgLine }
+      ];
+      const cur = Math.floor(p * 4) % 4;
+      items.forEach((it, i) => {
+        const col = i % 2, row = Math.floor(i / 2);
+        const bw = (width - 42) / 2, bh = 74;
+        const bx = 14 + col * (bw + 14), by = 22 + row * (bh + 14);
+        ctx.fillStyle = i === cur ? (c.isLight ? "rgba(2,132,199,0.11)" : "rgba(56,189,248,0.16)") : (c.isLight ? "#f8fafc" : "#131e33");
+        ctx.strokeStyle = i === cur ? it.col : c.grid;
+        ctx.lineWidth = i === cur ? 2.4 : 1.2;
+        drawRoundRect(ctx, bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = it.col; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText(it.t, bx + 12, by + 28);
+        ctx.fillStyle = c.axisText; ctx.font = "11px sans-serif";
+        ctx.fillText(it.s, bx + 12, by + 52);
+      });
+      drawPillLabel(width / 2, 192, "国家信用背书 · 免利息税 · 按期限与工具灵活配置", c.accent);
+    } else if (sceneName === "bondSeesaw") {
+      ctx.fillStyle = c.priceLine; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("债券定价核心铁律：市场利率 ↓ ⇔ 债券价格 ↑", width / 2, 24);
+      const tilt = Math.sin(p * Math.PI * 2) * 26;
+      const cx = width / 2, cy = 122, arm = Math.min(150, width * 0.34);
+      // 支点三角
+      ctx.fillStyle = c.accent;
+      ctx.beginPath(); ctx.moveTo(cx, cy + 4); ctx.lineTo(cx - 16, cy + 36); ctx.lineTo(cx + 16, cy + 36); ctx.closePath(); ctx.fill();
+      // 跷跷板横杆
+      ctx.strokeStyle = c.priceLine; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(cx - arm, cy + tilt); ctx.lineTo(cx + arm, cy - tilt); ctx.stroke();
+      // 左侧：利率
+      ctx.fillStyle = tilt > 0 ? c.down : c.up;
+      drawRoundRect(ctx, cx - arm - 44, cy + tilt - 34, 88, 30, 7); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 11.5px sans-serif";
+      ctx.fillText(tilt > 0 ? "市场利率 ↓" : "市场利率 ↑", cx - arm, cy + tilt - 15);
+      // 右侧：国债价格
+      ctx.fillStyle = tilt > 0 ? c.up : c.down;
+      drawRoundRect(ctx, cx + arm - 44, cy - tilt - 34, 88, 30, 7); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.fillText(tilt > 0 ? "国债价格 ↑" : "国债价格 ↓", cx + arm, cy - tilt - 15);
+      drawPillLabel(cx, 178, "30年长债久期≈19年：利率变动10bp → 价格反向波动近2%", c.avgLine);
+    } else if (sceneName === "bondRepo") {
+      ctx.fillStyle = c.priceLine; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("国债逆回购黄金技巧：周四卖 1 天期 = 一次赚 3 天利息！", width / 2, 24);
+      const days = [
+        { d: "周四", tag: "14:45卖出", col: c.accent, earn: false },
+        { d: "周五", tag: "计息第1天", col: c.up, earn: true },
+        { d: "周六", tag: "计息第2天", col: c.up, earn: true },
+        { d: "周日", tag: "计息第3天", col: c.up, earn: true },
+        { d: "周一", tag: "本息可取", col: c.down, earn: false }
+      ];
+      const bw = Math.min(82, (width - 52) / 5);
+      const gap = (width - 28 - bw * 5) / 4;
+      const lit = Math.floor(p * 5) % 5;
+      days.forEach((it, i) => {
+        const bx = 14 + i * (bw + gap), by = 52;
+        ctx.fillStyle = i <= lit ? (it.earn ? "rgba(239,68,68,0.16)" : "rgba(56,189,248,0.16)") : (c.isLight ? "#f8fafc" : "#131e33");
+        ctx.strokeStyle = i <= lit ? it.col : c.grid;
+        ctx.lineWidth = i === lit ? 2.4 : 1.2;
+        drawRoundRect(ctx, bx, by, bw, 88, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = it.col; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(it.d, bx + bw / 2, by + 32);
+        ctx.fillStyle = c.priceLine; ctx.font = "10.5px sans-serif";
+        ctx.fillText(it.tag, bx + bw / 2, by + 62);
+      });
+      drawPillLabel(width / 2, 168, "周五 9:30 开盘资金自动可用买股，丝毫不耽误炒股！", c.up);
+    } else if (sceneName === "bondCase") {
+      const padL = 30, w = width - 60;
+      ctx.fillStyle = c.up; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("2024.05.22「24特国01(019742)」上市首日两度临停复盘", padL, 20);
+      ctx.fillStyle = "rgba(148,163,184,0.16)";
+      ctx.fillRect(padL + w * 0.14, 34, w * 0.16, 152);
+      ctx.fillRect(padL + w * 0.42, 34, w * 0.44, 152);
+      const pts = [[0, 168], [0.14, 108], [0.30, 108], [0.42, 46], [0.86, 46], [0.94, 156], [1, 162]];
+      const prog = Math.max(0.22, p);
+      ctx.beginPath();
+      pts.forEach((pt, i) => { if (pt[0] <= prog + 0.15) i ? ctx.lineTo(padL + pt[0] * w, pt[1]) : ctx.moveTo(padL + pt[0] * w, pt[1]); });
+      ctx.strokeStyle = c.up; ctx.lineWidth = 2.6; ctx.stroke();
+      drawPillLabel(padL + w * 0.22, 114, "+13.1% 临停①", c.avgLine);
+      drawPillLabel(padL + w * 0.58, 36, "124.999元(+25%) 临停至15:27", c.up);
+      drawPillLabel(width - 110, 164, "尾盘断崖跳水!", c.down);
     }
   }
 
@@ -1061,7 +1171,7 @@
   }
 
   function initAudioGuides() {
-    const durations = { intro: 30, principle: 41, compare: 37, sop: 35 };
+    const durations = { intro: 30, principle: 41, compare: 37, sop: 35, bond: 60 };
     syncVoiceControlsUI();
 
     document.querySelectorAll(".audio-guide").forEach((guide) => {
@@ -3563,6 +3673,31 @@
       ],
       answer: 1,
       explain: "小周期必须服从大周期！多周期共振体系用大周期过滤掉 70% 的逆势假信号，再用小周期找到极小止损空间的精确买点，实现正期望值复利。"
+    },
+    {
+      q: "观察左侧国债利率-价格跷跷板图：假设你持有 30 年期超长期特别国债（修正久期约 19 年），若市场利率（YTM）突然下行 20bp（0.20%），该国债二级市场净价大约会如何变化？",
+      visual: "bondQuiz",
+      caption: "国债定价铁律：价格变动(%) ≈ -修正久期 × 利率变动(bp) ÷ 100",
+      options: [
+        "国债价格永远固定在 100 元，不会有任何变化",
+        "利率下行利空债券，价格会大跌约 3.8%",
+        "利率与债价成反比，净价大约上涨 3.8% 左右（10 万元约浮盈 3800 元）",
+        "价格会翻倍暴涨 100%"
+      ],
+      answer: 2,
+      explain: "债券价格与市场利率成反比！根据久期公式 ΔP% ≈ -19 × (-20) / 100 = +3.8%（叠加正凸性实际略高于 3.8%）。反之若利率反弹 20bp，30 年期长债也会显著回撤近 3.8%。"
+    },
+    {
+      q: "关于 A 股证券账户实盘操作「国债逆回购」（沪 204001 / 深 131810），以下哪项操作与规则完全正确？",
+      visual: null,
+      options: [
+        "必须 10 万元起投，且下单方向选“买入”",
+        "沪深统一 1000 元起投，下单方向选“卖出”；每周四 14:30-14:55 卖出 1 天期可一次赚取 3 天利息，且周五 9:30 资金自动可用买股",
+        "15:00 股市收盘后就绝对不能下单了，且周五卖 1 天期也能赚 3 天利息",
+        "1 天期手续费高达千分之一，非常昂贵"
+      ],
+      answer: 1,
+      explain: "沪深国债逆回购均已统一为 1000 元起（10 张整数倍），方向选“卖出”（借出资金），1 天期手续费仅十万分之一（10 万元仅 1 元），交易时间延长至 15:30；周四卖 1 天期计周五/周六/周日共 3 天息，且次日 9:30 自动可用买股票！"
     }
   ];
 
@@ -3650,6 +3785,23 @@
       drawPoly([[0, 0.62], [0.4, 0.67], [0.84, 0.69], [1, 0.56]], c.avgLine, 1.8);
       ctx.fillStyle = c.up; ctx.font = "bold 11px sans-serif";
       ctx.fillText("14:48 突然直拉+5.5%!", pad + w * 0.52, pad + h * 0.22);
+    } else if (type === "bondQuiz") {
+      // 国债利率-价格反比曲线示意
+      ctx.beginPath();
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20;
+        const x = pad + t * w;
+        const y = pad + (0.14 + 0.72 * Math.pow(t, 1.15)) * h;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 2.6; ctx.stroke();
+      // 标注利率下行 -20bp 点
+      const px = pad + 0.3 * w, py = pad + (0.14 + 0.72 * Math.pow(0.3, 1.15)) * h;
+      ctx.fillStyle = c.up; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = c.up; ctx.font = "bold 11px sans-serif";
+      ctx.fillText("利率 -20bp → 价格?", px + 10, py - 4);
+      ctx.fillStyle = c.axisText; ctx.font = "10px sans-serif";
+      ctx.fillText("低利率(左) ————————→ 高利率(右)", pad + 10, height - 8);
     }
   }
 
@@ -3889,6 +4041,20 @@
         { label: "6.1 每日 6 时段可勾选看盘 SOP 清单", tag: "清单", target: "#sopChecklist" },
         { label: "6.2 专业选手 90 天三阶段养成路线图", tag: "体系", target: "#stage-6" }
       ]
+    },
+    {
+      stage: 7,
+      ch: "第 7 章",
+      duration: "约 12 分钟",
+      title: "中国国债投资与实操全攻略",
+      focus: "重点：五大品种 · 利率久期跷跷板 · 周四逆回购 · 24特国01避坑",
+      items: [
+        { label: "7.1 储蓄/记账式/ETF/逆回购/期货全景表", tag: "全景", target: "#bondTypesTable" },
+        { label: "7.2 国债 6 大定价理论（久期/净价/YTM）", tag: "理论", target: "#stage-7" },
+        { label: "7.3 利率-价格跷跷板 & 久期波动模拟器", tag: "互动", target: "#bondSeesawLab" },
+        { label: "7.4 国债逆回购 4 步实操 & 收益计算器", tag: "实操", target: "#bondRepoLab" },
+        { label: "7.5 24特国01 临停避坑 & 股债全天候配置", tag: "真案", target: "#bondCaseBox" }
+      ]
     }
   ];
 
@@ -3904,7 +4070,11 @@
     { k: "09 · 高位“死亡换手”红线", v: "连涨翻倍高位出现 >30% 换手 + 长上影滞涨（参考东方财富 25.92% / 大众交通 33.22%）= 筹码松动派发。" },
     { k: "10 · 上证黄白线与炸板率", v: "白线权重在上、黄线中小盘跳水 = 赚指数亏钱；全市场炸板率 >40% 或情绪 <30° 果断降仓。" },
     { k: "11 · 多周期共振纪律", v: "日线定趋势(MA10/20向上) + 60分定拐点 + 5分/分时定买点，严禁逆大周期追小周期脉冲。" },
-    { k: "12 · 职业仓位与止损上限", v: "单笔最大止损亏损 ≤ 总资金 1.5%；14:48 孤立无板块尾盘直拉 80% 为诱多陷阱，宁可错过不追高。" }
+    { k: "12 · 职业仓位与止损上限", v: "单笔最大止损亏损 ≤ 总资金 1.5%；14:48 孤立无板块尾盘直拉 80% 为诱多陷阱，宁可错过不追高。" },
+    { k: "13 · 国债价格-利率跷跷板", v: "利率↓ 债价↑，利率↑ 债价↓；公式 ΔP% ≈ -修正久期 × Δ利率(bp)/100，30年长债久期≈19年，切忌把长债当无波动保本品。" },
+    { k: "14 · 净价/全价与 YTM 原则", v: "盘面看净价，扣款按全价(=净价+应计利息)；买记账式国债只看真实到期收益率(YTM)，绝不效仿 24特国01 +25% 高溢价追高。" },
+    { k: "15 · 国债逆回购实操秘诀", v: "沪204001 / 深131810 统一 1000 元起、选“卖出”；周四 14:30-14:55 卖 1 天期赚 3 天息，次日 9:30 自动回账买股。" },
+    { k: "16 · 股债跷跷板全天候思维", v: "盘中盯 10Y/30Y 收益率与 TL 期货判资金风险偏好；弱市配国债 ETF 防守 + 尾盘逆回购吃息，大幅平滑账户回撤。" }
   ];
 
   function executeDeepLink(targetSelector, action) {
@@ -4078,6 +4248,291 @@
   }
 
   /* =====================================================================
+     11. 第⑦章：国债利率-价格跷跷板模拟器 + 逆回购计算器 + 24特国01案例图
+     ===================================================================== */
+  const bondTerms = {
+    y2:  { name: "2年期短债", dur: 1.9, conv: 4.5, baseYtm: 1.45, note: "短端国债久期极短、价格几乎免疫利率大幅波动，主要用来替代活期做低波现金管理。" },
+    y5:  { name: "5年期中债", dur: 4.6, conv: 24,  baseYtm: 1.75, note: "中期限国债攻守均衡，利率变动 20bp 时价格波动不到 1%，适合作为稳健底仓。" },
+    y10: { name: "10年期国债", dur: 8.5, conv: 82,  baseYtm: 2.15, note: "全市场最核心的宏观利率锚！利率下行 20bp 净价约涨 1.7%，兼顾票息与波段弹性。" },
+    y30: { name: "30年超长特别国债", dur: 19.2, conv: 430, baseYtm: 2.57, note: "长久期高弹性交易工具！利率变动 ±20bp 即可引发近 ±4% 价格波动（堪比蓝筹股），最适合顺应利率趋势或对冲股市下跌，切忌盲目高位追涨！" }
+  };
+
+  let currentBondTerm = "y30";
+
+  function calcBondPricePct(termObj, deltaBp) {
+    const dy = deltaBp / 10000; // 1bp = 0.0001
+    // 泰勒二阶近似（修正久期 + 正凸性）
+    const pct = (-termObj.dur * dy + 0.5 * termObj.conv * dy * dy) * 100;
+    return pct;
+  }
+
+  function drawBondSeesawCanvas() {
+    const canvas = document.getElementById("bondSeesawCanvas");
+    const slider = document.getElementById("bondRateSlider");
+    if (!canvas || !slider) return;
+    const term = bondTerms[currentBondTerm];
+    const deltaBp = Number(slider.value);
+    const { ctx, width, height } = setupCanvas(canvas, 270);
+    const c = getThemeColors();
+
+    ctx.fillStyle = c.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const padL = 52, padR = 22, padT = 22, padB = 30;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+
+    const minP = 88, maxP = 114;
+    const xOf = (bp) => padL + ((bp + 50) / 100) * plotW;
+    const yOf = (price) => padT + ((maxP - price) / (maxP - minP)) * plotH;
+
+    // 网格与参考线
+    ctx.font = "10px monospace";
+    [90, 95, 100, 105, 110].forEach((val) => {
+      const y = yOf(val);
+      ctx.strokeStyle = val === 100 ? c.zeroLine : c.grid;
+      if (val === 100) ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(width - padR, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = val > 100 ? c.up : val < 100 ? c.down : c.axisText;
+      ctx.textAlign = "right";
+      ctx.fillText(val.toFixed(0) + "元", padL - 6, y + 3);
+    });
+
+    // 0bp 垂直中轴
+    ctx.strokeStyle = c.zeroLine;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(xOf(0), padT); ctx.lineTo(xOf(0), height - padB); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 先用淡线画 2年期作为对照参考
+    ctx.beginPath();
+    for (let bp = -50; bp <= 50; bp += 2) {
+      const p2 = 100 + calcBondPricePct(bondTerms.y2, bp);
+      const x = xOf(bp), y = yOf(p2);
+      if (bp === -50) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = c.axisText;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([3, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 当前所选期限的凸性定价曲线
+    ctx.beginPath();
+    for (let bp = -50; bp <= 50; bp += 2) {
+      const pr = 100 + calcBondPricePct(term, bp);
+      const x = xOf(bp), y = yOf(Math.min(maxP, Math.max(minP, pr)));
+      if (bp === -50) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = c.accent;
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+
+    // 当前滑块位置脉冲点
+    const curPct = calcBondPricePct(term, deltaBp);
+    const curPrice = 100 + curPct;
+    const cx = xOf(deltaBp);
+    const cy = yOf(Math.min(maxP, Math.max(minP, curPrice)));
+    const ptCol = curPct >= 0 ? c.up : c.down;
+
+    ctx.strokeStyle = ptCol;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, height - padB); ctx.moveTo(padL, cy); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = curPct >= 0 ? "rgba(239,68,68,0.28)" : "rgba(16,185,129,0.28)";
+    ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ptCol;
+    ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+
+    // X 轴标签
+    ctx.fillStyle = c.axisText;
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    [-50, -25, 0, 25, 50].forEach((bp) => {
+      ctx.fillText((bp > 0 ? "+" : "") + bp + "bp", xOf(bp), height - 10);
+    });
+    ctx.textAlign = "right";
+    ctx.fillText("虚线=2年期短债对照", width - padR, padT + 12);
+
+    // 同步右侧读数与文字解读
+    document.getElementById("bondChartTitle").textContent = `${term.name} · 利率变动与净价映射曲线（含凸性）`;
+    const deltaLbl = document.getElementById("bondRateDeltaLbl");
+    deltaLbl.textContent = `${deltaBp > 0 ? "+" : ""}${deltaBp} bp（利率${deltaBp < 0 ? "下行" : deltaBp > 0 ? "上行" : "不变"} ${Math.abs(deltaBp / 100).toFixed(2)}%）`;
+    deltaLbl.className = "mono " + (deltaBp < 0 ? "text-up" : deltaBp > 0 ? "text-down" : "text-accent");
+
+    const priceEl = document.getElementById("bondSimPrice");
+    const pctEl = document.getElementById("bondSimPct");
+    const profit10w = Math.round(curPct * 1000);
+    priceEl.textContent = curPrice.toFixed(2) + " 元";
+    pctEl.textContent = `${curPct >= 0 ? "+" : ""}${curPct.toFixed(2)}% (${profit10w >= 0 ? "+" : ""}${profit10w.toLocaleString()}元)`;
+    priceEl.className = "val " + (curPct >= 0 ? "text-up" : "text-down");
+    pctEl.className = "val " + (curPct >= 0 ? "text-up" : "text-down");
+
+    const curYtm = Math.max(0.2, term.baseYtm + deltaBp / 100);
+    document.getElementById("bondSimYtm").textContent = curYtm.toFixed(2) + "%";
+    document.getElementById("bondSimDur").textContent = term.dur.toFixed(1) + " 年";
+
+    const badge = document.getElementById("bondSimBadge");
+    if (deltaBp < -5) {
+      badge.textContent = "🔥 利率下行 · 国债二级价格上涨";
+      badge.className = "signal-badge signal-bull";
+    } else if (deltaBp > 5) {
+      badge.textContent = "⚠️ 利率上行 · 国债价格回调风险";
+      badge.className = "signal-badge signal-bear";
+    } else {
+      badge.textContent = "⚖️ 利率平稳 · 稳健累积票息";
+      badge.className = "signal-badge signal-warn";
+    }
+    document.getElementById("bondSimNote").textContent = term.note;
+  }
+
+  function initBondSeesawLab() {
+    document.querySelectorAll("#bondTermTabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#bondTermTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentBondTerm = btn.dataset.bterm;
+        drawBondSeesawCanvas();
+      });
+    });
+    const slider = document.getElementById("bondRateSlider");
+    if (slider) slider.addEventListener("input", drawBondSeesawCanvas);
+    drawBondSeesawCanvas();
+  }
+
+  function initBondRepoCalc() {
+    const amtEl = document.getElementById("repoAmount");
+    const rateEl = document.getElementById("repoRate");
+    const dayEl = document.getElementById("repoDay");
+    const tenorEl = document.getElementById("repoTenor");
+    if (!amtEl || !rateEl || !dayEl || !tenorEl) return;
+
+    const feeRateMap = { 1: 0.00001, 2: 0.00002, 3: 0.00003, 7: 0.00005 };
+    function updateRepo() {
+      const amt = Number(amtEl.value);
+      const rate = Number(rateEl.value);
+      const dayType = dayEl.value;
+      const tenor = Number(tenorEl.value);
+
+      document.getElementById("repoAmountVal").textContent = amt.toLocaleString() + " 元";
+      document.getElementById("repoRateVal").textContent = rate.toFixed(2) + "%";
+
+      let actualDays = tenor;
+      let scheduleText = "";
+      if (tenor === 1) {
+        if (dayType === "thu") {
+          actualDays = 3;
+          scheduleText = "★ 黄金节点！周四卖 1 天期计周五+周六+周日共 3 天利息；周五 9:30 开盘前资金自动回账可直接买股票，下周一可提现银行卡。";
+        } else if (dayType === "holiday") {
+          actualDays = 8;
+          scheduleText = "🔥 节前超级羊毛！长假前倒数第 2 个交易日卖 1 天期，资金占用涵盖整个假期（通常 7–9 天），且节前最后一个交易日 9:30 资金即可用于买股！";
+        } else if (dayType === "fri") {
+          actualDays = 1;
+          scheduleText = "⚠️ 注意避坑：周五卖 1 天期只计下周一 1 天利息（周末不计息！），资金下周一可用、周二可取。";
+        } else {
+          actualDays = 1;
+          scheduleText = "常规交易日做 1 天期：次日 9:30 开盘前自动回账可用买股票，后天（T+2）可取现。";
+        }
+      } else {
+        if (dayType === "thu") actualDays = tenor + 2;
+        else if (dayType === "holiday") actualDays = tenor + 7;
+        scheduleText = `借出 ${tenor} 天期品种（实际占用约 ${actualDays} 个自然日），到期次日 9:30 资金自动回账可用于买股票，T+1 日可转银行卡。`;
+      }
+
+      const gross = amt * (rate / 100) * (actualDays / 365);
+      const fee = amt * (feeRateMap[tenor] || 0.00001);
+      const net = Math.max(0, gross - fee);
+
+      document.getElementById("repoDaysFee").textContent = `${actualDays} 天 · 手续费 ${fee.toFixed(2)} 元`;
+      document.getElementById("repoNetProfit").textContent = `+${net.toFixed(2)} 元`;
+      document.getElementById("repoScheduleNote").textContent = scheduleText;
+    }
+
+    [amtEl, rateEl, dayEl, tenorEl].forEach((el) => {
+      el.addEventListener("input", updateRepo);
+      el.addEventListener("change", updateRepo);
+    });
+    updateRepo();
+  }
+
+  function drawBondCaseCanvas() {
+    const canvas = document.getElementById("bondCaseCanvas");
+    if (!canvas) return;
+    const { ctx, width, height } = setupCanvas(canvas, 230);
+    const c = getThemeColors();
+
+    ctx.fillStyle = c.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const padL = 48, padR = 16, padT = 20, padB = 26;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+    const yMin = 98, yMax = 128;
+    const xOf = (t) => padL + t * plotW;
+    const yOf = (v) => padT + ((yMax - v) / (yMax - yMin)) * plotH;
+
+    // 水平网格
+    ctx.font = "10px monospace";
+    [100, 108, 113.1, 120, 125].forEach((v) => {
+      const y = yOf(v);
+      ctx.strokeStyle = v === 100 ? c.zeroLine : c.grid;
+      if (v === 100) ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(width - padR, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = v > 100 ? c.up : c.axisText;
+      ctx.textAlign = "right";
+      ctx.fillText(v.toFixed(1), padL - 5, y + 3);
+    });
+
+    // 两次临停灰色封锁带
+    ctx.fillStyle = "rgba(148,163,184,0.16)";
+    ctx.fillRect(xOf(0.08), padT, xOf(0.24) - xOf(0.08), plotH);
+    ctx.fillRect(xOf(0.34), padT, xOf(0.88) - xOf(0.34), plotH);
+    ctx.fillStyle = c.axisText;
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("临停①(至10:00)", (xOf(0.08) + xOf(0.24)) / 2, padT + 14);
+    ctx.fillText("二次临停②(10:01 直停至 15:27)", (xOf(0.34) + xOf(0.88)) / 2, padT + 14);
+
+    // 价格折线还原
+    const pts = [
+      [0.00, 100.0], [0.05, 106.0], [0.08, 113.1], [0.24, 113.1],
+      [0.29, 119.5], [0.34, 124.999], [0.88, 124.999], [0.93, 109.0], [1.00, 101.3]
+    ];
+    ctx.beginPath();
+    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(xOf(p[0]), yOf(p[1])) : ctx.lineTo(xOf(p[0]), yOf(p[1]))));
+    ctx.strokeStyle = c.up;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // 关键气泡
+    [
+      { t: 0.08, v: 113.1, txt: "+13.1%首停", col: c.avgLine },
+      { t: 0.34, v: 124.999, txt: "124.999元(+25%)", col: c.up },
+      { t: 0.96, v: 101.3, txt: "15:27复牌跳水!", col: c.down }
+    ].forEach((mk) => {
+      const mx = xOf(mk.t), my = yOf(mk.v);
+      ctx.fillStyle = mk.col; ctx.beginPath(); ctx.arc(mx, my, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = "bold 10px sans-serif";
+      const tw = ctx.measureText(mk.txt).width + 10;
+      const bx = Math.min(width - padR - tw, Math.max(padL + 2, mx - tw / 2));
+      const by = my > padT + 40 ? my - 24 : my + 10;
+      ctx.fillStyle = c.labelBg; ctx.strokeStyle = mk.col;
+      drawRoundRect(ctx, bx, by, tw, 18, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f8fafc"; ctx.textAlign = "left";
+      ctx.fillText(mk.txt, bx + 5, by + 12.5);
+    });
+
+    ctx.fillStyle = c.axisText;
+    ctx.font = "10px monospace";
+    ctx.textAlign = "left"; ctx.fillText("09:30", padL, height - 8);
+    ctx.textAlign = "center"; ctx.fillText("10:00复牌", xOf(0.29), height - 8);
+    ctx.textAlign = "right"; ctx.fillText("15:27-15:30", width - padR, height - 8);
+  }
+
+  /* =====================================================================
      全局重绘 & 启动入口
      ===================================================================== */
   function redrawAllCanvases() {
@@ -4103,6 +4558,8 @@
     if (quizData[quizIndex] && quizData[quizIndex].visual) {
       drawQuizVisual(quizData[quizIndex].visual);
     }
+    drawBondSeesawCanvas();
+    drawBondCaseCanvas();
   }
 
   let resizeTimer = null;
@@ -4125,5 +4582,8 @@
     initCaseTheatre();
     initQuiz();
     initSopChecklist();
+    initBondSeesawLab();
+    initBondRepoCalc();
+    drawBondCaseCanvas();
   });
 })();

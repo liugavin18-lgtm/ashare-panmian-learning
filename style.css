@@ -1077,6 +1077,94 @@ a {
 }
 
 /* =========================================================
+   第⑦章：国债全知识与实操模块专用样式
+   ========================================================= */
+.bond-table-wrap {
+  overflow-x: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.bond-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+  font-size: 0.84rem;
+}
+
+.bond-table th,
+.bond-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.bond-table th {
+  background: var(--bg-surface);
+  color: var(--accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bond-table tr:last-child td {
+  border-bottom: none;
+}
+
+.bond-table tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+.bond-ops-steps {
+  display: grid;
+  gap: 10px;
+}
+
+.bond-ops-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.83rem;
+}
+
+.bond-ops-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--accent-grad);
+  color: #031525;
+  font-weight: 800;
+  font-size: 0.78rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .bond-ops-num {
+  color: #ffffff;
+}
+
+.bond-case-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+@media (max-width: 1024px) {
+  .bond-case-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
    第①段 Hero & 五大维度 & 解剖图
    ========================================================= */
 .hero-section {
